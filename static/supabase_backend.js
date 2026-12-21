@@ -851,6 +851,9 @@
           poop_uploads: 0,
           fart_uploads: wSubs.length,
           tp_rolls: tpRolls,
+          all_time_uploads: allUserSubs.length,
+          all_time_points: allUserSubs.reduce((a, x) => a + (x.total_points || 0), 0) + (u.bonus_points || 0),
+          registered_at: u.created_at || null,
           best_single_score: best,
           total_weekly_points: totalWeekly,
           badges: badgesByUser[u.id] || [],
@@ -861,7 +864,7 @@
 
     const bracket_champions = {};
     for (const bk of ["rookie", "prime", "veteran", "senior"]) {
-      const champ = leaderboard.find((u) => u.age_bracket === bk);
+      const champ = leaderboard.find((u) => u.age_bracket === bk && u.total_weekly_points > 0);
       if (champ) bracket_champions[bk] = champ;
     }
 
@@ -898,7 +901,7 @@
     return {
       pick_of_the_day: getPotd("fart"),
       picks_of_the_day: { fart: getPotd("fart") },
-      weekly_leader: leaderboard[0] || null,
+      weekly_leader: leaderboard.find((u) => u.total_weekly_points > 0) || null,
       bracket_champions,
       leaderboard,
       hall_of_fame: hof || [],

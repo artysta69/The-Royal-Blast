@@ -875,7 +875,7 @@ function renderLeaderboard() {
         <strong>#${u.display_rank}</strong>
         <div>
           <strong>${u.avatar_emoji} ${escapeHtml(u.username)} ${formatAgeBracketBadge(u.age_bracket)}</strong>
-          <div class="muted">${u.display_uploads} ${t("weeklyDrops")} • 🧻 ${u.tp_rolls || 0} ${t("rollsWord")} • 🔥 ${u.streak_days}d • +${u.bonus_points} ${t("badgePts")}</div>
+          <div class="muted">${u.display_uploads} ${t("weeklyDrops")} • 🧻 ${u.tp_rolls || 0} ${t("rollsWord")} • 🔥 ${u.streak_days}d • +${u.bonus_points} ${t("badgePts")} • 🏆 ${u.all_time_points || 0} ${t("allTimePts")}</div>
         </div>
         <div class="bonus-chips">
           ${(u.badges || []).map((b) => `<span class="bonus-chip" title="${escapeHtml(trMedal(b.badge_key, b.badge_name).name)}">${b.badge_emoji}</span>`).join("")}
