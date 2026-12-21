@@ -2516,40 +2516,150 @@ const FUNNY_IDEAS = {
   },
 };
 
-if (window.ROYAL_COMEDY && window.ROYAL_COMEDY.registerBanks) {
-  window.ROYAL_COMEDY.registerBanks({ FUNNY_IDEAS });
+// Expansion pack (2026-12-21): aligned new classic titles/captions in ALL 7 languages.
+const FUNNY_EXTRA = {
+  en: {
+    titles: ["It Came From the Couch Cushions","The Day the Elevator Stopped Smiling","Beans: The Reckoning","Grandma's Secret Weapon","The Wedding Toast Nobody Asked For","Yoga Class Betrayal","The Library Incident","First Date, Last Impression","Road Trip: Windows Down","The Office Meeting Adjourned","The Dog Did It (He Didn't)","The Zoom Call Unmuted","The Bean Burrito Manifesto","Squeak, Rattle and Roll","It Was the Floorboards, Honest","The Cabbage Soup Incident","The Last Slice of Cheese","Gone With the Wind (Literally)","The Silence of the Beans","Mission: Improbable"],
+    captions: ["I sat down, the couch made a noise, and now I am a champion. Life is strange.","Held it in through the whole meeting, then the elevator betrayed me in four seconds.","Grandma said her soup was 'good for digestion'. Grandma knew exactly what she was doing.","The yoga instructor said 'release all tension'. I may have taken that too literally.","Nobody clapped at the wedding toast, but everybody turned around.","The dog left before I did. Even he knew what was coming.","Beans for lunch, cabbage for dinner, glory by midnight.","I blamed the chair with a straight face. Oscar-worthy performance.","The library was silent. Then it was famous.","Three coffees, one burrito and zero regrets. Well, one regret: the windows were closed.","My stomach warned me twice. I chose to live dangerously.","The echo went down the hallway and came back with friends.","First date tip: never trust the cheese board.","It started as a squeak and ended as a standing ovation from absolutely nobody."],
+  },
+  es: {
+    titles: ["Llegó desde los cojines del sofá","El día que el ascensor dejó de sonreír","Alubias: el ajuste de cuentas","El arma secreta de la abuela","El brindis de boda que nadie pidió","Traición en clase de yoga","El incidente de la biblioteca","Primera cita, última impresión","Viaje en coche: ventanillas bajadas","La reunión de oficina se levanta","Fue el perro (no fue él)","La llamada de Zoom sin silencio","El manifiesto del burrito de alubias","Chilla, traquetea y rueda","Fueron las tablas del suelo, lo juro","El incidente de la sopa de col","La última loncha de queso","Lo que el viento se llevó (literalmente)","El silencio de las alubias","Misión: improbable"],
+    captions: ["Me senté, el sofá hizo un ruido y ahora soy campeón. La vida es rara.","Lo aguanté durante toda la reunión y el ascensor me traicionó en cuatro segundos.","La abuela dijo que su sopa era 'buena para la digestión'. La abuela sabía exactamente lo que hacía.","La profesora de yoga dijo 'soltad toda la tensión'. Quizá me lo tomé demasiado literal.","Nadie aplaudió el brindis de boda, pero todo el mundo se giró.","El perro se fue antes que yo. Hasta él sabía lo que venía.","Alubias para comer, col para cenar, gloria a medianoche.","Culpé a la silla con cara seria. Actuación de Oscar.","La biblioteca estaba en silencio. Luego se hizo famosa.","Tres cafés, un burrito y cero arrepentimientos. Bueno, uno: las ventanas estaban cerradas.","Mi estómago me avisó dos veces. Elegí vivir peligrosamente.","El eco bajó por el pasillo y volvió con amigos.","Consejo para una primera cita: nunca confíes en la tabla de quesos.","Empezó como un chillido y acabó en ovación de pie de absolutamente nadie."],
+  },
+  it: {
+    titles: ["È arrivato dai cuscini del divano","Il giorno in cui l'ascensore smise di sorridere","Fagioli: la resa dei conti","L'arma segreta della nonna","Il brindisi di matrimonio che nessuno aveva chiesto","Tradimento a lezione di yoga","L'incidente in biblioteca","Primo appuntamento, ultima impressione","Viaggio in auto: finestrini giù","La riunione in ufficio è aggiornata","È stato il cane (non è stato lui)","La chiamata Zoom senza muto","Il manifesto del burrito ai fagioli","Cigola, sbatte e rotola","Erano le assi del pavimento, giuro","L'incidente della zuppa di cavolo","L'ultima fetta di formaggio","Via col vento (letteralmente)","Il silenzio dei fagioli","Missione: improbabile"],
+    captions: ["Mi sono seduto, il divano ha fatto un rumore e ora sono campione. La vita è strana.","L'ho trattenuto per tutta la riunione, poi l'ascensore mi ha tradito in quattro secondi.","La nonna ha detto che la sua zuppa era 'buona per la digestione'. La nonna sapeva esattamente cosa faceva.","L'istruttrice di yoga ha detto 'rilasciate tutta la tensione'. Forse l'ho preso troppo alla lettera.","Nessuno ha applaudito il brindisi di matrimonio, ma tutti si sono girati.","Il cane se n'è andato prima di me. Persino lui sapeva cosa stava arrivando.","Fagioli a pranzo, cavolo a cena, gloria a mezzanotte.","Ho incolpato la sedia con la faccia seria. Interpretazione da Oscar.","La biblioteca era silenziosa. Poi è diventata famosa.","Tre caffè, un burrito e zero rimpianti. Beh, uno: le finestre erano chiuse.","Il mio stomaco mi ha avvertito due volte. Ho scelto di vivere pericolosamente.","L'eco è scesa per il corridoio ed è tornata con degli amici.","Consiglio per il primo appuntamento: mai fidarsi del tagliere di formaggi.","È iniziato come un cigolio ed è finito con una standing ovation di assolutamente nessuno."],
+  },
+  ru: {
+    titles: ["Оно пришло из диванных подушек","День, когда лифт перестал улыбаться","Фасоль: расплата","Секретное оружие бабушки","Свадебный тост, которого никто не просил","Предательство на йоге","Инцидент в библиотеке","Первое свидание, последнее впечатление","Поездка: окна вниз","Офисное совещание закрыто","Это была собака (не она)","Звонок в Zoom без отключения звука","Манифест бобового буррито","Писк, грохот и рок-н-ролл","Это были половицы, честно","Инцидент с капустным супом","Последний кусок сыра","Унесённые ветром (буквально)","Молчание фасоли","Миссия: невероятна"],
+    captions: ["Я сел, диван издал звук, и теперь я чемпион. Жизнь странная.","Терпел всё совещание, а потом лифт предал меня за четыре секунды.","Бабушка сказала, что её суп 'полезен для пищеварения'. Бабушка точно знала, что делает.","Инструктор йоги сказала 'отпустите всё напряжение'. Возможно, я понял слишком буквально.","Никто не хлопал свадебному тосту, но все обернулись.","Собака ушла раньше меня. Даже она знала, что грядёт.","Фасоль на обед, капуста на ужин, слава к полуночи.","Я обвинил стул с серьёзным лицом. Игра на Оскар.","В библиотеке было тихо. Потом она стала знаменитой.","Три кофе, один буррито и ноль сожалений. Ну, одно: окна были закрыты.","Мой желудок предупреждал дважды. Я выбрал жить опасно.","Эхо ушло по коридору и вернулось с друзьями.","Совет для первого свидания: никогда не доверяй сырной тарелке.","Началось с писка, закончилось овацией стоя от абсолютно никого."],
+  },
+  pt: {
+    titles: ["Veio das almofadas do sofá","O dia em que o elevador parou de sorrir","Feijão: o acerto de contas","A arma secreta da avó","O brinde de casamento que ninguém pediu","Traição na aula de ioga","O incidente da biblioteca","Primeiro encontro, última impressão","Viagem de carro: janelas abertas","A reunião do escritório está encerrada","Foi o cachorro (não foi ele)","A chamada do Zoom sem mudo","O manifesto do burrito de feijão","Range, chacoalha e rola","Foram as tábuas do chão, juro","O incidente da sopa de repolho","A última fatia de queijo","E o vento levou (literalmente)","O silêncio do feijão","Missão: improvável"],
+    captions: ["Sentei, o sofá fez um barulho e agora sou campeão. A vida é estranha.","Segurei durante toda a reunião, depois o elevador me traiu em quatro segundos.","A avó disse que a sopa dela era 'boa para a digestão'. A avó sabia exatamente o que estava fazendo.","A instrutora de ioga disse 'libertem toda a tensão'. Talvez eu tenha levado ao pé da letra.","Ninguém aplaudiu o brinde de casamento, mas todo mundo se virou.","O cachorro saiu antes de mim. Até ele sabia o que vinha.","Feijão no almoço, repolho no jantar, glória à meia-noite.","Culpei a cadeira com cara séria. Atuação de Oscar.","A biblioteca estava em silêncio. Depois ficou famosa.","Três cafés, um burrito e zero arrependimentos. Bom, um: as janelas estavam fechadas.","Meu estômago me avisou duas vezes. Escolhi viver perigosamente.","O eco desceu pelo corredor e voltou com amigos.","Dica para primeiro encontro: nunca confie na tábua de queijos.","Começou como um rangido e terminou com uma ovação de pé de absolutamente ninguém."],
+  },
+  de: {
+    titles: ["Es kam aus den Sofakissen","Der Tag, an dem der Aufzug aufhörte zu lächeln","Bohnen: Die Abrechnung","Omas Geheimwaffe","Der Hochzeitstoast, um den niemand gebeten hatte","Verrat in der Yogastunde","Der Bibliotheksvorfall","Erstes Date, letzter Eindruck","Roadtrip: Fenster runter","Die Bürositzung ist beendet","Der Hund war es (war er nicht)","Der Zoom-Anruf ohne Stummschaltung","Das Bohnen-Burrito-Manifest","Quietschen, Rasseln und Rollen","Es waren die Dielen, ehrlich","Der Kohlsuppen-Vorfall","Die letzte Scheibe Käse","Vom Winde verweht (wörtlich)","Das Schweigen der Bohnen","Mission: Unwahrscheinlich"],
+    captions: ["Ich setzte mich, das Sofa machte ein Geräusch, und jetzt bin ich Champion. Das Leben ist seltsam.","Die ganze Sitzung zurückgehalten, dann verriet mich der Aufzug in vier Sekunden.","Oma sagte, ihre Suppe sei 'gut für die Verdauung'. Oma wusste genau, was sie tat.","Die Yogalehrerin sagte 'lasst alle Spannung los'. Ich habe das vielleicht zu wörtlich genommen.","Niemand applaudierte beim Hochzeitstoast, aber alle drehten sich um.","Der Hund ging vor mir. Sogar er wusste, was kommt.","Bohnen zum Mittag, Kohl zum Abend, Ruhm um Mitternacht.","Ich beschuldigte den Stuhl mit ernster Miene. Oscar-würdige Leistung.","Die Bibliothek war still. Dann wurde sie berühmt.","Drei Kaffees, ein Burrito und null Reue. Na ja, eine: Die Fenster waren zu.","Mein Magen warnte mich zweimal. Ich wählte das gefährliche Leben.","Das Echo ging den Flur hinunter und kam mit Freunden zurück.","Tipp fürs erste Date: Vertraue nie der Käseplatte.","Es begann als Quietschen und endete mit Standing Ovations von absolut niemandem."],
+  },
+  fr: {
+    titles: ["Il est venu des coussins du canapé","Le jour où l'ascenseur a cessé de sourire","Haricots : le règlement de comptes","L'arme secrète de mamie","Le toast de mariage que personne n'avait demandé","Trahison au cours de yoga","L'incident de la bibliothèque","Premier rendez-vous, dernière impression","Road trip : fenêtres baissées","La réunion de bureau est levée","C'était le chien (ce n'était pas lui)","L'appel Zoom sans mode muet","Le manifeste du burrito aux haricots","Grince, claque et roule","C'étaient les planches du sol, promis","L'incident de la soupe au chou","La dernière tranche de fromage","Autant en emporte le vent (littéralement)","Le silence des haricots","Mission : improbable"],
+    captions: ["Je me suis assis, le canapé a fait un bruit, et maintenant je suis champion. La vie est bizarre.","Retenu pendant toute la réunion, puis l'ascenseur m'a trahi en quatre secondes.","Mamie a dit que sa soupe était 'bonne pour la digestion'. Mamie savait exactement ce qu'elle faisait.","La prof de yoga a dit 'relâchez toute la tension'. Je l'ai peut-être pris trop au pied de la lettre.","Personne n'a applaudi le toast de mariage, mais tout le monde s'est retourné.","Le chien est parti avant moi. Même lui savait ce qui arrivait.","Haricots le midi, chou le soir, gloire à minuit.","J'ai accusé la chaise avec un visage sérieux. Performance digne d'un Oscar.","La bibliothèque était silencieuse. Puis elle est devenue célèbre.","Trois cafés, un burrito et zéro regret. Enfin, un : les fenêtres étaient fermées.","Mon estomac m'a prévenu deux fois. J'ai choisi de vivre dangereusement.","L'écho est descendu dans le couloir et revenu avec des amis.","Conseil premier rendez-vous : ne faites jamais confiance au plateau de fromages.","Ça a commencé par un grincement et fini par une standing ovation de absolument personne."],
+  },
+};
+for (const lang of Object.keys(FUNNY_EXTRA)) {
+  if (!FUNNY_IDEAS[lang]) FUNNY_IDEAS[lang] = {};
+  if (!FUNNY_IDEAS[lang].fart) FUNNY_IDEAS[lang].fart = { titles: [], captions: [] };
+  FUNNY_IDEAS[lang].fart.titles.push(...FUNNY_EXTRA[lang].titles);
+  FUNNY_IDEAS[lang].fart.captions.push(...FUNNY_EXTRA[lang].captions);
 }
 
+
+if (window.ROYAL_COMEDY && window.ROYAL_COMEDY.registerBanks) {
+  window.ROYAL_COMEDY.registerBanks({ FUNNY_IDEAS, FUNNY_EXTRA });
+}
+
+// --- Persistent no-repeat generator state (survives reloads / app restarts) ---
+// Root cause of the repeats Gene saw: deck + recent-history lived only in
+// memory, so every reopen/reload reshuffled from scratch and the same few
+// titles/stories cycled back. Now decks AND the last-30 history for BOTH
+// sources (classics + combinatorial) persist in localStorage per
+// language+division, separately for titles and stories.
+function rbRand() {
+  try {
+    const a = new Uint32Array(1);
+    (window.crypto || crypto).getRandomValues(a);
+    return a[0] / 4294967296;
+  } catch (_) { return Math.random(); }
+}
+function rbShuffle(arr) { // Fisher-Yates (sort(() => Math.random()-0.5) is biased)
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rbRand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const _funnyStore = (() => {
+  const KEY = "rb_funny_gen_v2";
+  let data = {};
+  try { data = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) { data = {}; }
+  if (!data.decks) data.decks = {};
+  if (!data.history) data.history = {};
+  return {
+    data,
+    save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {} },
+  };
+})();
 const _deckCache = {};
 function pickNoRepeat(deckKey, arr) {
-  if (!_deckCache[deckKey] || _deckCache[deckKey].length === 0) {
-    _deckCache[deckKey] = [...arr].sort(() => Math.random() - 0.5);
+  let deck = _deckCache[deckKey];
+  if (!deck) {
+    // Restore persisted deck, dropping anything no longer in the pool.
+    const saved = Array.isArray(_funnyStore.data.decks[deckKey]) ? _funnyStore.data.decks[deckKey] : [];
+    deck = saved.filter((v, i) => arr.includes(v) && saved.indexOf(v) === i);
+    _deckCache[deckKey] = deck;
   }
-  return _deckCache[deckKey].pop();
+  if (deck.length === 0) {
+    deck.push(...rbShuffle(arr));
+    // Avoid the same card coming straight back after a reshuffle.
+    const hist = _funnyStore.data.history[deckKey.replace(/_[tc]$/, (m) => m)] || [];
+    const last = hist[hist.length - 1];
+    if (deck.length > 1 && deck[deck.length - 1] === last) {
+      [deck[deck.length - 1], deck[0]] = [deck[0], deck[deck.length - 1]];
+    }
+  }
+  const v = deck.pop();
+  _funnyStore.data.decks[deckKey] = [...deck];
+  _funnyStore.save();
+  return v;
+}
+function funnyHistory(histKey) {
+  const h = _funnyStore.data.history[histKey];
+  return Array.isArray(h) ? h : (_funnyStore.data.history[histKey] = []);
+}
+function rememberFunny(histKey, value) {
+  const h = funnyHistory(histKey);
+  const i = h.indexOf(value);
+  if (i !== -1) h.splice(i, 1);
+  h.push(value);
+  if (h.length > 30) h.splice(0, h.length - 30);
+  _funnyStore.save();
 }
 
 function getFunnyPool() {
-  const langKey = state.lang === "es" ? "es" : "en";
   const divKey = state.uploadDivision === "fart" ? "fart" : "poop";
+  const langKey = (FUNNY_IDEAS[state.lang] && FUNNY_IDEAS[state.lang][divKey]) ? state.lang : "en";
   return { pool: FUNNY_IDEAS[langKey][divKey], key: `${langKey}_${divKey}` };
 }
 
-function getNextFunnyTitle() {
+function getNextFunny(kind) { // kind: "t" title | "c" caption/story
   const { pool, key } = getFunnyPool();
-  // Mix 50% hand-crafted classics (no-repeat deck) + 50% infinite combinatorial comedy generator!
-  if (window.ROYAL_COMEDY && Math.random() < 0.55) {
-    return window.ROYAL_COMEDY.makeRandomTitle(state.lang, state.uploadDivision);
+  const histKey = `${key}_${kind}`;
+  const history = funnyHistory(histKey);
+  // Exclude everything shown in the last 20 generations (across sessions),
+  // plus whatever is currently in the field.
+  const field = kind === "t" ? $("#titleInput") : $("#captionInput");
+  const banned = new Set(history.slice(-20));
+  if (field && field.value.trim()) banned.add(field.value.trim());
+  let out = "", fallback = "";
+  for (let i = 0; i < 80; i++) {
+    // Mix hand-crafted classics (persistent no-repeat deck) + combinatorial.
+    const cand = (window.ROYAL_COMEDY && rbRand() < 0.55)
+      ? (kind === "t"
+          ? window.ROYAL_COMEDY.makeRandomTitle(state.lang, state.uploadDivision)
+          : window.ROYAL_COMEDY.makeRandomCaption(state.lang, state.uploadDivision))
+      : pickNoRepeat(histKey, kind === "t" ? pool.titles : pool.captions);
+    if (!cand) continue;
+    if (!fallback && cand !== history[history.length - 1]) fallback = cand;
+    if (!banned.has(cand)) { out = cand; break; }
   }
-  return pickNoRepeat(`${key}_t`, pool.titles);
+  if (!out) out = fallback; // tiny-pool safety: at least never repeat the last one
+  rememberFunny(histKey, out);
+  return out;
 }
-
-function getNextFunnyCaption() {
-  const { pool, key } = getFunnyPool();
-  if (window.ROYAL_COMEDY && Math.random() < 0.55) {
-    return window.ROYAL_COMEDY.makeRandomCaption(state.lang, state.uploadDivision);
-  }
-  return pickNoRepeat(`${key}_c`, pool.captions);
-}
+function getNextFunnyTitle() { return getNextFunny("t"); }
+function getNextFunnyCaption() { return getNextFunny("c"); }
 
 $("#randomTitleBtn").addEventListener("click", () => {
   $("#titleInput").value = getNextFunnyTitle();
