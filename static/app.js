@@ -1049,7 +1049,7 @@ function renderFeed() {
   const userVotes = state.data.user_votes || {};
   let subs = [...state.data.submissions];
   if (state.feedDivision !== "all") {
-    subs = subs.filter((s) => (s.division || "poop") === state.feedDivision);
+    subs = subs.filter((s) => (s.division || "fart") === state.feedDivision);
   }
   if (state.sort === "top") {
     subs.sort((a, b) => b.total_points - a.total_points);
