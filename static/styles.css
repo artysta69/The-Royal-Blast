@@ -464,7 +464,7 @@ input[type="text"], input[type="number"], input[type="password"], textarea, sele
 }
 
 .theme-song-line {
-  color: #e2e8f0;
+  color: #ffffff;
   font-style: italic;
 }
 
@@ -671,7 +671,17 @@ input[type="text"], input[type="number"], input[type="password"], textarea, sele
   border: 1px solid rgba(56, 189, 248, 0.3);
   border-radius: 12px;
   padding: 9px 11px;
-  font-size: 0.78rem;
+  font-size: 0.85rem;
+  color: #ffffff;
+}
+
+.dr-flush-head strong {
+  color: #ffffff;
+}
+
+.dr-flush-dx {
+  color: #ffffff;
+  line-height: 1.45;
 }
 
 .dr-flush-head {
@@ -700,8 +710,8 @@ input[type="text"], input[type="number"], input[type="password"], textarea, sele
 }
 
 .dr-flush-disclaimer {
-  font-size: 0.66rem;
-  color: var(--muted);
+  font-size: 0.72rem;
+  color: #ffffff;
   font-style: italic;
   margin-top: 4px;
 }
@@ -729,8 +739,12 @@ input[type="text"], input[type="number"], input[type="password"], textarea, sele
 .score-bar-label {
   display: flex;
   justify-content: space-between;
-  color: var(--muted);
+  color: #ffffff;
   margin-bottom: 2px;
+}
+
+.score-bar-label strong {
+  color: #ffffff;
 }
 
 .bar-track {

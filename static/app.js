@@ -590,7 +590,7 @@ function renderDrFlushBox(bristolType, seedStr = "", isFart = false, aiScores = 
         <strong>${escapeHtml(d.header)}</strong>
         <span class="dr-status ${d.level}">${escapeHtml(d.status)}</span>
       </div>
-      <div style="color:#e2e8f0;">${escapeHtml(d.dx)}</div>
+      <div class="dr-flush-dx">${escapeHtml(d.dx)}</div>
       <div class="dr-flush-rx">${escapeHtml(d.rx)}</div>
       <div class="dr-flush-disclaimer">${escapeHtml(d.disclaimer)}</div>
     </div>
