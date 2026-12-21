@@ -135,13 +135,13 @@ window.RoyalExtras = (() => {
     const isEs = lang === "es";
     ctx.fillStyle = "#fbbf24";
     ctx.font = "800 13px system-ui, sans-serif";
-    ctx.fillText("👑 THE ROYAL FLUSH", 30, 44);
+    ctx.fillText("👑 THE ROYAL BLAST", 30, 44);
 
     ctx.textAlign = "right";
     ctx.fillStyle = isFart ? "#38bdf8" : "#34d399";
     ctx.fillText(
       isFart
-        ? (isEs ? "💨 DIVISIÓN VIENTO" : "💨 WIND DIVISION")
+        ? (isEs ? "💨 LIGA DE PEDOS" : "💨 FART LEAGUE")
         : (isEs ? "💩 DIVISIÓN TRONO" : "💩 THRONE DIVISION"),
       W - 30,
       44
@@ -836,7 +836,7 @@ window.RoyalExtras = (() => {
     if (isRu) {
       const ruPool = isFart
         ? [
-            `💨⚔️ ВЫЗОВ В THE ROYAL FLUSH: Мой залп в Лиге Ветра набрал ${pts} баллов! Сможешь побить? Запиши свой и пусть ИИ-судьи оценят 👉 ${url}`,
+            `💨⚔️ ВЫЗОВ В THE ROYAL BLAST: Мой залп в Лиге Пуков набрал ${pts} баллов! Сможешь побить? Запиши свой и пусть ИИ-судьи оценят 👉 ${url}`,
             `🎺🔥 Я только что выдал симфонию на ${pts} баллов в The Royal Blast! Спорим, не переплюнешь? (100% анонимно) 👉 ${url}`,
           ]
         : [
@@ -848,13 +848,13 @@ window.RoyalExtras = (() => {
     const pool = isFart
       ? isEs
         ? [
-            `💨⚔️ RETO OFICIAL EN THE ROYAL FLUSH: Mi tronido sacó ${pts} pts en la División Viento. ¿Crees que puedes superarlo? Graba el tuyo y deja que Chef Ramsay y Karen te juzguen 👉 ${url}`,
+            `💨⚔️ RETO OFICIAL EN THE ROYAL BLAST: Mi tronido sacó ${pts} pts en la Liga de Pedos. ¿Crees que puedes superarlo? Graba el tuyo y deja que Chef Ramsay y Karen te juzguen 👉 ${url}`,
             `🎺🔥 Acabo de soltar una sinfonía de ${pts} pts en The Royal Blast. Apuesto a que no tienes pulmones ni intestinos para ganarme — demuéstralo aquí 👉 ${url}`,
-            `💨👑 ¡ATENCIÓN! Mi carta de la División Viento alcanzó ${pts} pts. Sube tu mejor gas y entra a la liga más absurda del siglo (100% anónimo) 👉 ${url}`,
+            `💨👑 ¡ATENCIÓN! Mi carta de la Liga de Pedos alcanzó ${pts} pts. Sube tu mejor gas y entra a la liga más absurda del siglo (100% anónimo) 👉 ${url}`,
             `🏆💨 ${pts} puntos de puro metano certificado por IA. ¿Te atreves a desafiar mi récord en The Royal Blast? 👉 ${url}`,
           ]
         : [
-            `💨⚔️ OFFICIAL FLUSH-OFF CHALLENGE: My Wind Division rip just scored ${pts} pts! Think you can beat it? Record yours & let Chef Ramsay and Karen judge you 👉 ${url}`,
+            `💨⚔️ OFFICIAL BLAST-OFF CHALLENGE: My Fart League rip just scored ${pts} pts! Think you can beat it? Record yours & let Chef Ramsay and Karen judge you 👉 ${url}`,
             `🎺🔥 I just dropped a ${pts}-pt symphony on The Royal Blast. Bet you don't have the guts to top this score — prove me wrong 👉 ${url}`,
             `💨👑 CALLING ALL CONTENDERS: My fart trading card hit ${pts} pts. Step up to the dumbest, greatest competitive game of the century (100% anonymous) 👉 ${url}`,
             `🏆💨 ${pts} points of AI-certified methane power. Think your wind is stronger? Take the Throne here 👉 ${url}`,
@@ -912,57 +912,11 @@ window.RoyalExtras = (() => {
     return str.length > n ? str.slice(0, n - 1) + "…" : str;
   }
 
-  // Funny Clash-Royale-style startup jingle: royal trumpet + comic cartoon "plop!" + quick flush
-  function playStartupJingle() {
-    if (!sfxEnabled) return;
-    const ctx = getCtx();
-    if (!ctx) return;
-
-    // 1) Crisp 3-note royal brass fanfare
-    const notes = [
-      [523.25, 0.0, 0.11],
-      [659.25, 0.11, 0.11],
-      [783.99, 0.22, 0.24],
-      [1046.5, 0.46, 0.34],
-    ];
-    notes.forEach(([freq, start, dur]) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
-      gain.gain.setValueAtTime(0.001, ctx.currentTime + start);
-      gain.gain.linearRampToValueAtTime(0.18, ctx.currentTime + start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + start);
-      osc.stop(ctx.currentTime + start + dur + 0.02);
-    });
-
-    // 2) Comic water "PLOP!" sound at t=0.45s
-    const plop = ctx.createOscillator();
-    const plopGain = ctx.createGain();
-    plop.type = "sine";
-    plop.frequency.setValueAtTime(170, ctx.currentTime + 0.42);
-    plop.frequency.exponentialRampToValueAtTime(580, ctx.currentTime + 0.56);
-    plopGain.gain.setValueAtTime(0.001, ctx.currentTime + 0.42);
-    plopGain.gain.linearRampToValueAtTime(0.28, ctx.currentTime + 0.45);
-    plopGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.58);
-    plop.connect(plopGain);
-    plopGain.connect(ctx.destination);
-    plop.start(ctx.currentTime + 0.42);
-    plop.stop(ctx.currentTime + 0.6);
-
-    // 3) Quick playful flush whoosh at t=0.62s
-    setTimeout(() => playFlush(), 580);
-  }
-
   return {
     isSfxEnabled,
     toggleSfx,
     playFlush,
     playFanfare,
-    playStartupJingle,
     getPressQuotes,
     getCelebQuotes,
     getThemeSong,

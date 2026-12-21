@@ -262,7 +262,7 @@
     en: [
       "Rich brass resonance with an unforgettable finale. The judges felt that bass in their chairs.",
       "Crisp acoustic clarity and bold sustain. A true symphony of wind.",
-      "Impressive pitch bend and fearless comedic timing. Instant Wind Division contender.",
+      "Impressive pitch bend and fearless comedic timing. Instant Fart League contender.",
       "Seismic low-end rumble! Sound engineers are still recalibrating the microphones.",
       "That vibrato could shatter a wine glass at ten paces. Pure concert-hall majesty!",
       "A bold two-part harmony with a surprise plot twist at the end. Standing ovation!",
@@ -278,7 +278,7 @@
     es: [
       "Resonancia de metales digna de orquesta. Los jueces sintieron ese bajo en sus sillas.",
       "Claridad acústica impecable y duración heroica. Una auténtica sinfonía del viento.",
-      "Increíble modulación tonal y timing cómico perfecto. Serio candidato en División Viento.",
+      "Increíble modulación tonal y timing cómico perfecto. Serio candidato en la Liga de Pedos.",
       "¡Retumbo sísmico! Los técnicos de sonido siguen recalibrando los micrófonos.",
       "Ese vibrato podría romper una copa de cristal a diez metros. ¡Majestuoso!",
       "Una armonía en dos tiempos con giro sorpresa al final. ¡Ovación de pie!",
@@ -991,7 +991,7 @@
         const username = (body.username || "").trim();
         const title = (body.title || "").trim().slice(0, 80);
         const caption = (body.caption || "").trim().slice(0, 240);
-        const division = "fart"; // The Royal Blast: Wind only
+        const division = "fart"; // The Royal Blast: Farts only
         const mediaDataUrl = division === "fart" ? body.audio_data_url : body.image_data_url;
         if (!username || !title || !mediaDataUrl) {
           return jsonResp({ error: "Username, title, and media are required" }, 400);

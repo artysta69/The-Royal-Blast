@@ -467,7 +467,7 @@ function renderHero() {
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
             <span class="badge-pill gold">⭐ ${potd.total_points} ${t("totalPts")}</span>
             <span class="badge-pill">AI: ${potd.ai_total_score}</span>
-            ${isFart ? `<span class="badge-pill">${t("windBadge")}</span>` : `<span class="badge-pill">${t("bristolWord")} ${potd.ai_bristol_type}</span>`}
+            ${isFart ? "" : `<span class="badge-pill">${t("bristolWord")} ${potd.ai_bristol_type}</span>`}
             <button type="button" class="card-export-btn" style="padding:4px 10px;font-size:0.76rem;" data-card-id="${potd.id}">${t("exportCard")}</button>
           </div>
           <p style="font-size:0.84rem;color:#cbd5e1;">"${escapeHtml(trSaved(potd.ai_commentary))}"</p>
@@ -643,7 +643,6 @@ function renderFeed() {
 
       const topMedia = isFart
         ? `<div class="audio-card-stage">
-             <span class="division-badge">${t("windBadge")}</span>
              <span class="score-float">⭐ ${s.total_points} ${t("pts")}</span>
              <div class="wave-visual">
                ${[14,28,42,20,38,44,26,34,18,30,40,22,16].map((h) => `<span style="height:${h}px"></span>`).join("")}
@@ -919,11 +918,11 @@ const MEDALS_CATALOG = [
   { key: "heavyweight", emoji: "🏋️", name: "Heavyweight Champ", pts: 15, tier: "rare", desc: "Score 18+/20 on Volume & Mass." },
   { key: "structural_titan", emoji: "🏗️", name: "Structural Engineer", pts: 15, tier: "rare", desc: "Score 14+/15 on Structural Integrity." },
   { key: "x_factor_god", emoji: "✨", name: "Main Character Aura", pts: 15, tier: "rare", desc: "Score 14+/15 on X-Factor / Aura." },
-  { key: "brass_section", emoji: "🎺", name: "Brass Section", pts: 15, tier: "rare", desc: "Score 17+/20 on Resonance & Bass in Wind Division." },
-  { key: "maestro_pitch", emoji: "🎻", name: "Wind Maestro", pts: 15, tier: "rare", desc: "Score 18+/20 on Musicality & Pitch in Wind Division." },
-  { key: "endurance_lung", emoji: "⏱️", name: "Marathon Toot", pts: 15, tier: "rare", desc: "Score 18+/20 on Duration & Sustain in Wind Division." },
-  { key: "acoustic_gold", emoji: "🎧", name: "Studio Quality", pts: 15, tier: "rare", desc: "Score 14+/15 on Acoustic Clarity in Wind Division." },
-  { key: "comedy_gold", emoji: "🤡", name: "Stand-Up Legend", pts: 15, tier: "rare", desc: "Score 14+/15 on Comedic Timing in Wind Division." },
+  { key: "brass_section", emoji: "🎺", name: "Brass Section", pts: 15, tier: "rare", desc: "Score 17+/20 on Resonance & Bass in the Fart League." },
+  { key: "maestro_pitch", emoji: "🎻", name: "Wind Maestro", pts: 15, tier: "rare", desc: "Score 18+/20 on Musicality & Pitch in the Fart League." },
+  { key: "endurance_lung", emoji: "⏱️", name: "Marathon Toot", pts: 15, tier: "rare", desc: "Score 18+/20 on Duration & Sustain in the Fart League." },
+  { key: "acoustic_gold", emoji: "🎧", name: "Studio Quality", pts: 15, tier: "rare", desc: "Score 14+/15 on Acoustic Clarity in the Fart League." },
+  { key: "comedy_gold", emoji: "🤡", name: "Stand-Up Legend", pts: 15, tier: "rare", desc: "Score 14+/15 on Comedic Timing in the Fart League." },
   { key: "survived_ramsay", emoji: "👨‍🍳", name: "Survived Chef Ramsay", pts: 15, tier: "rare", desc: "Score 80+ AI pts when judged by Chef Ramsay." },
   { key: "nature_doc", emoji: "🎙️", name: "National Geographic", pts: 15, tier: "rare", desc: "Have a specimen narrated by David Attenborough." },
   { key: "art_gallery", emoji: "🖼️", name: "Louvre Worthy", pts: 15, tier: "rare", desc: "Score 80+ AI pts when judged by the Art Critic." },
@@ -931,7 +930,7 @@ const MEDALS_CATALOG = [
   { key: "call_of_the_wild", emoji: "🏕️", name: "Call of the Wild", pts: 15, tier: "rare", desc: "Log a drop out in nature, camping, or far from porcelain." },
   // Common (17)
   { key: "first_drop", emoji: "👶", name: "First Flush", pts: 5, tier: "common", desc: "Submit your very first entry to the league." },
-  { key: "live_mic", emoji: "🎤", name: "Live Mic Legend", pts: 10, tier: "common", desc: "Record a Wind Division audio live with your microphone." },
+  { key: "live_mic", emoji: "🎤", name: "Live Mic Legend", pts: 10, tier: "common", desc: "Record a Fart League audio live with your microphone." },
   { key: "paid_to_poop", emoji: "💼", name: "Boss Makes a Dollar", pts: 10, tier: "common", desc: "Submit an entry tagged On Company Time." },
   { key: "early_riser", emoji: "🌅", name: "Early Bird Champion", pts: 10, tier: "common", desc: "Log a submission between 5:00 AM and 8:00 AM." },
   { key: "midnight_owl", emoji: "🌙", name: "Midnight Phantom", pts: 10, tier: "common", desc: "Log a submission between 12:00 AM and 3:00 AM." },
@@ -940,7 +939,7 @@ const MEDALS_CATALOG = [
   { key: "playing_with_fire", emoji: "🌶️", name: "Playing With Fire", pts: 10, tier: "common", desc: "Tag a submission with both 🌶️ Spicy and 🌮 Tacos." },
   { key: "fiber_overlord", emoji: "🥦", name: "Fiber Overlord", pts: 10, tier: "common", desc: "Tag a submission with 🥗 Salad and score 80+ AI pts." },
   { key: "espresso_rocket", emoji: "☕", name: "Espresso Rocket", pts: 10, tier: "common", desc: "Tag a morning drop (5–11 AM) with ☕ Coffee." },
-  { key: "lactose_gambler", emoji: "🧀", name: "Lactose Gambler", pts: 10, tier: "common", desc: "Tag a Wind Division entry with 🧀 Cheese." },
+  { key: "lactose_gambler", emoji: "🧀", name: "Lactose Gambler", pts: 10, tier: "common", desc: "Tag a Fart League entry with 🧀 Cheese." },
   { key: "pub_legend", emoji: "🍺", name: "After-Party Legend", pts: 10, tier: "common", desc: "Tag a submission with 🍺 Beer." },
   { key: "buffet_chaos", emoji: "🍔", name: "All-You-Can-Eat Chaos", pts: 10, tier: "common", desc: "Tag a single drop with 3 or more Fuel Sources." },
   { key: "storyteller", emoji: "📖", name: "Porcelain Poet", pts: 10, tier: "common", desc: "Write a heroic backstory caption of 60+ characters." },
@@ -1144,7 +1143,7 @@ function renderAdminModList() {
               ${thumb}
               <div>
                 <strong>${escapeHtml(s.title)} ${repBadge}</strong>
-                <div class="muted">${s.avatar_emoji} ${escapeHtml(s.username)} • ${isFart ? "💨 Wind" : "💩 Throne"} • ⭐ ${s.total_points} pts • ${timeAgo(s.created_at)}</div>
+                <div class="muted">${s.avatar_emoji} ${escapeHtml(s.username)} • ${isFart ? "💨 Fart" : "💩 Throne"} • ⭐ ${s.total_points} pts • ${timeAgo(s.created_at)}</div>
               </div>
               <div style="display:flex;gap:6px;">
                 ${(s.report_count || 0) > 0 ? `<button type="button" class="btn-ghost" data-clear-reports="${s.id}" title="Dismiss reports">✅</button>` : ""}
@@ -1923,7 +1922,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
       <div style="margin-bottom:12px;">${renderThemeSongBox(sub)}</div>
       <div class="bonus-chips">
         <span class="bonus-chip">${t("engineWord")} ${escapeHtml(sub.ai_engine)}</span>
-        ${isFart ? `<span class="bonus-chip">${t("windBadge")}</span>` : `<span class="bonus-chip">${t("bristolWord")} ${sub.ai_bristol_type}</span>`}
+        ${isFart ? "" : `<span class="bonus-chip">${t("bristolWord")} ${sub.ai_bristol_type}</span>`}
         ${sub.streak_bonus_points ? `<span class="bonus-chip">🔥 ${t("streakWord")} +${sub.streak_bonus_points}</span>` : ""}
         ${(sub.timing_bonus_labels || []).map((l) => `<span class="bonus-chip">${escapeHtml(trBonusChip(trSaved(l)))}</span>`).join("")}
         ${badgesHtml}
@@ -2770,7 +2769,7 @@ $("#crownWeeklyBtn").addEventListener("click", async () => {
 
 // League Mode (Farts Only vs Farts & Poops)
 function applyLeagueMode(mode, notify = false) {
-  const m = "fart"; // The Royal Blast: Wind Division only
+  const m = "fart"; // The Royal Blast: Fart League only
   state.leagueMode = m;
   localStorage.setItem("tr_league_mode", m);
   const fartsOnly = m === "fart";
@@ -2980,33 +2979,6 @@ $("#restoreDemoBtn").addEventListener("click", async () => {
   }
 });
 
-// Startup Splash Animation + Royal Jingle (once per session)
-(function initStartupSplash() {
-  const overlay = $("#splashOverlay");
-  if (!overlay || sessionStorage.getItem("tr_splash_seen") === "1") return;
-
-  const isEs = state.lang === "es";
-  const isRu = state.lang === "ru";
-  const taglines = isEs
-    ? ["Que Gane el Mejor Pedo 👑", "La Liga de Viento Más Seria del Mundo", "Preparando el Micrófono..."]
-    : isRu
-    ? ["Пусть Победит Лучший Смыв 👑", "Самая Серьёзная Фарфоровая Лига Мира", "Готовим Трон..."]
-    : ["May the Best Blast Win 👑", "The World's Most Serious Wind League", "Warming Up the Microphone..."];
-  $("#splashTagline").textContent = taglines[Math.floor(Math.random() * taglines.length)];
-  $("#splashEnterBtn").textContent = isEs ? "🔊 Tocar para Entrar" : isRu ? "🔊 Нажми, чтобы Войти" : "🔊 Tap to Blast In";
-  overlay.classList.remove("hidden");
-
-  const dismissSplash = () => {
-    if (overlay.classList.contains("flushing-out")) return;
-    sessionStorage.setItem("tr_splash_seen", "1");
-    if (window.RoyalExtras) window.RoyalExtras.playStartupJingle();
-    overlay.classList.add("flushing-out");
-    setTimeout(() => overlay.classList.add("hidden"), 520);
-  };
-
-  $("#splashEnterBtn").addEventListener("click", dismissSplash);
-  overlay.addEventListener("click", dismissSplash);
-})();
 
 // Record anonymous visit once per browser session
 (function recordAppVisit() {

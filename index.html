@@ -24,29 +24,12 @@
   <meta name="twitter:title" content="👑 The Royal Blast — Competitive League" />
   <meta name="twitter:description" content="The Greatest Competition Game of the Century!" />
   <meta name="twitter:image" content="logo.webp" />
-  <link rel="manifest" href="static/manifest.webmanifest?v=2026.12.21.6" />
+  <link rel="manifest" href="static/manifest.webmanifest?v=2026.12.21.7" />
   <link rel="icon" type="image/webp" href="logo.webp" />
   <link rel="apple-touch-icon" href="logo.webp" />
-  <link rel="stylesheet" href="static/styles.css?v=2026.12.21.6" />
+  <link rel="stylesheet" href="static/styles.css?v=2026.12.21.7" />
 </head>
 <body>
-  <!-- STARTUP SPLASH ANIMATION -->
-  <div id="splashOverlay" class="splash-overlay hidden">
-    <div class="splash-burst"></div>
-    <div class="splash-confetti" aria-hidden="true">
-      <span>👑</span><span>🎺</span><span>💨</span><span>🪠</span><span>✨</span><span>🏆</span>
-    </div>
-    <div class="splash-content">
-      <div class="splash-crown">👑</div>
-      <img src="logo.webp" alt="The Royal Blast" class="splash-logo" />
-      <h1 class="splash-title">THE ROYAL BLAST</h1>
-      <p class="splash-sub" id="splashTagline">May the Best Blast Win</p>
-      <button type="button" id="splashEnterBtn" class="splash-enter-btn">
-        🔊 Tap to Enter
-      </button>
-    </div>
-  </div>
-
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -604,16 +587,16 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="static/comedy_bank.js?v=2026.12.21.6"></script>
-  <script src="static/supabase_config.js?v=2026.12.21.6"></script>
-  <script src="static/supabase_backend.js?v=2026.12.21.6"></script>
-  <script src="static/i18n.js?v=2026.12.21.6"></script>
-  <script src="static/extras.js?v=2026.12.21.6"></script>
-  <script src="static/app.js?v=2026.12.21.6"></script>
+  <script src="static/comedy_bank.js?v=2026.12.21.7"></script>
+  <script src="static/supabase_config.js?v=2026.12.21.7"></script>
+  <script src="static/supabase_backend.js?v=2026.12.21.7"></script>
+  <script src="static/i18n.js?v=2026.12.21.7"></script>
+  <script src="static/extras.js?v=2026.12.21.7"></script>
+  <script src="static/app.js?v=2026.12.21.7"></script>
   <script>
     // Auto-update checker for iPhone / Android Home Screen PWAs
     (function checkForAppUpdate() {
-      const CURRENT = "2026.12.21.6";
+      const CURRENT = "2026.12.21.7";
       async function poll() {
         try {
           const res = await fetch("static/version.json?t=" + Date.now(), { cache: "no-store" });
