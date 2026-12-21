@@ -964,6 +964,34 @@ input:focus, textarea:focus, select:focus {
   font-size: 1rem;
 }
 
+/* Cancel / Try Again: prominent secondary under RATE MY FART, same tap size */
+.btn-cancel-submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 13px;
+  border: 2px solid rgba(248, 113, 113, 0.75);
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.08);
+  color: #fca5a5;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.btn-cancel-submit:hover {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.95);
+}
+.btn-cancel-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@media (max-width: 640px) {
+  .btn-cancel-submit { min-height: 56px; }
+}
+
 .btn-secondary {
   background: var(--surface-2);
   color: var(--text);

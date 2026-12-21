@@ -45,6 +45,7 @@ let mediaRecorder = null;
 let recordChunks = [];
 let recordInterval = null;
 let recordStartTime = 0;
+let discardNextRecording = false;
 
 function t(key) {
   const dict = (window.TRANSLATIONS && window.TRANSLATIONS[state.lang]) || window.TRANSLATIONS.en;
@@ -201,6 +202,7 @@ function applyStaticTranslations() {
   });
   if (typeof updateFartLocSummary === "function") updateFartLocSummary();
   if (!$("#submitBtn").disabled) $("#submitBtn").textContent = t("submitBtn");
+  if ($("#cancelSubmitBtn")) $("#cancelSubmitBtn").textContent = t("cancelTryAgainBtn");
 
   const lbH2 = $("#tab-leaderboard .card-header h2");
   if (lbH2) lbH2.textContent = t("weeklyStandings");
@@ -1744,6 +1746,71 @@ function setAudioPreview(dataUrl, recordedLive = false, durationSec = 1.5) {
   }
 }
 
+// Cancel / Try Again: discard the current take and return to the clean
+// 3-button record screen. Immediate, no confirm, no backend call.
+function cancelSubmitDraft() {
+  const submitBtn = $("#submitBtn");
+  if (submitBtn && submitBtn.disabled) return; // a submit is already in flight
+
+  // If a fresh take is recording right now, stop it and throw it away
+  // instead of letting onstop re-expand the form with that audio.
+  if (mediaRecorder && mediaRecorder.state === "recording") {
+    discardNextRecording = true;
+    try { mediaRecorder.stop(); } catch (e) { discardNextRecording = false; }
+  }
+  recordChunks = [];
+
+  // Discard audio (stop playback, drop the data, allow re-picking same file)
+  state.audioDataUrl = null;
+  state.audioRecordedLive = false;
+  state.audioDurationSec = 0;
+  state.uploadDataUrl = null;
+  const player = $("#audioPreview");
+  if (player) {
+    try { player.pause(); } catch (e) {}
+    player.removeAttribute("src");
+    if (player.load) { try { player.load(); } catch (e) {} }
+    player.classList.add("hidden");
+  }
+  if ($("#audioInput")) $("#audioInput").value = "";
+
+  // Clear title / story / judge / company-time
+  if ($("#titleInput")) $("#titleInput").value = "";
+  if ($("#captionInput")) $("#captionInput").value = "";
+  state.judgePersona = "sports";
+  if ($("#personaSelect")) $("#personaSelect").value = "sports";
+  if ($("#companyTimeInput")) $("#companyTimeInput").checked = false;
+  $$("#companyTimeToggle .yesno-btn").forEach((b) =>
+    b.classList.toggle("active", b.dataset.companyVal === "no")
+  );
+
+  // Clear fuel + location selections and close their dropdowns
+  state.selectedFuel.clear();
+  $$("#fuelDropdownMenu input[type='checkbox']").forEach((cb) => (cb.checked = false));
+  if ($("#fuelDropdownMenu")) $("#fuelDropdownMenu").classList.add("hidden");
+  if (typeof updateFuelSummary === "function") updateFuelSummary();
+  state.selectedFartLocs.clear();
+  $$("#fartLocDropdownMenu input[type='checkbox']").forEach((cb) => (cb.checked = false));
+  if ($("#fartLocDropdownMenu")) $("#fartLocDropdownMenu").classList.add("hidden");
+  if (typeof updateFartLocSummary === "function") updateFartLocSummary();
+
+  // Hide the expanded form (and any stale verdict), back to record screen
+  if ($("#submitDetails")) $("#submitDetails").classList.add("hidden");
+  const verdict = $("#judgmentResult");
+  if (verdict) {
+    verdict.classList.add("hidden");
+    verdict.innerHTML = "";
+  }
+  const recordBtn = $("#recordBtn");
+  if (recordBtn && recordBtn.scrollIntoView) {
+    recordBtn.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+}
+
+if ($("#cancelSubmitBtn")) {
+  $("#cancelSubmitBtn").addEventListener("click", cancelSubmitDraft);
+}
+
 function handleAudioFile(file) {
   if (!file || !file.type.startsWith("audio/")) {
     showToast("Please choose a valid audio file.");
@@ -1778,6 +1845,13 @@ $("#recordBtn").addEventListener("click", async () => {
       $("#recordBtn").classList.remove("recording");
       $("#recordBtn").textContent = t("recordStart");
       $("#recordTimer").classList.add("hidden");
+
+      if (discardNextRecording) {
+        // Cancelled mid-take via Cancel / Try Again: throw this audio away.
+        discardNextRecording = false;
+        recordChunks = [];
+        return;
+      }
 
       const blob = new Blob(recordChunks, { type: mediaRecorder.mimeType || "audio/webm" });
       const reader = new FileReader();
@@ -1868,6 +1942,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
   const btn = $("#submitBtn");
   btn.disabled = true;
   btn.textContent = t("submittingBtn");
+  if ($("#cancelSubmitBtn")) $("#cancelSubmitBtn").disabled = true;
 
   try {
     const res = await fetch("/api/submissions", {
@@ -1965,6 +2040,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
   } finally {
     btn.disabled = false;
     btn.textContent = t("submitBtn");
+    if ($("#cancelSubmitBtn")) $("#cancelSubmitBtn").disabled = false;
   }
 });
 
