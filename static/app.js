@@ -3090,7 +3090,15 @@ $$(".league-lang-btn").forEach((btn) => {
 });
 
 $("#resetCompetitionBtn").addEventListener("click", async () => {
-  if (!confirm("⚠️ Wipe ALL entries, votes, users, and medals to start a brand-new competition? (Your AI settings, rubrics, and admin password will be kept.)")) {
+  const es = state.lang === "es";
+  const warn = es
+    ? "⚠️ Esto borra TODAS las entradas, votos, comentarios, reacciones, medallas y el Salón de la Fama.\n\n✅ Los jugadores registrados, sus nicks y contraseñas NO se borran.\n\nEsto NO es el reinicio semanal: la liga se reinicia sola cada lunes sin borrar nada."
+    : "⚠️ This deletes ALL entries, votes, comments, reactions, medals and the Hall of Fame.\n\n✅ Registered players, nicknames and passwords are NOT deleted.\n\nThis is NOT the weekly reset: the league resets itself every Monday without deleting anything.";
+  if (!confirm(warn)) return;
+  const phrase = es ? "BORRAR ENTRADAS" : "DELETE ENTRIES";
+  const typed = prompt(es ? `Escribe ${phrase} para confirmar:` : `Type ${phrase} to confirm:`);
+  if (!typed || typed.trim().toUpperCase() !== phrase) {
+    showToast(es ? "Cancelado. No se ha borrado nada." : "Cancelled. Nothing was deleted.");
     return;
   }
   const res = await fetch("/api/admin/reset-competition", {
@@ -3099,12 +3107,13 @@ $("#resetCompetitionBtn").addEventListener("click", async () => {
       "Content-Type": "application/json",
       "X-Admin-Token": state.adminToken,
     },
-    body: JSON.stringify({}),
+    body: JSON.stringify({ confirm_text: phrase }),
   });
   const out = await res.json();
   if (res.ok) {
-    showToast("🧹 Competition wiped clean! Ready for a fresh launch.");
+    showToast(es ? "🧹 Entradas borradas. Jugadores conservados." : "🧹 Entries wiped. Players kept.");
     await fetchState();
+    if (state.adminToken) loadAdminUsers();
   } else {
     showToast(out.error || "Reset failed");
   }

@@ -1469,14 +1469,27 @@
       }
 
       if (path === "/api/admin/reset-competition" && method === "POST") {
+        // SAFETY: a competition reset must NEVER delete registered players.
+        // rf_users (accounts, nicknames, PINs) is deliberately NOT touched
+        // with DELETE here. Only entries and their attached activity go.
+        // The automatic Monday weekly reset deletes nothing at all: weekly
+        // points are computed from timestamps, so they simply start at 0.
+        const confirmText = String(body.confirm_text || "").trim().toUpperCase();
+        if (confirmText !== "DELETE ENTRIES" && confirmText !== "BORRAR ENTRADAS") {
+          return jsonResp({ error: "Type DELETE ENTRIES / BORRAR ENTRADAS to confirm. Registered players are never deleted by a reset." }, 400);
+        }
         await sbRest("rf_reactions?id=gt.0", { method: "DELETE" });
         await sbRest("rf_comments?id=gt.0", { method: "DELETE" });
         await sbRest("rf_votes?id=gt.0", { method: "DELETE" });
         await sbRest("rf_badges?id=gt.0", { method: "DELETE" });
         await sbRest("rf_submissions?id=gt.0", { method: "DELETE" });
-        await sbRest("rf_users?id=gt.0", { method: "DELETE" });
         await sbRest("rf_weekly_champions?id=gt.0", { method: "DELETE" });
-        return jsonResp({ ok: true });
+        // Zero medal/streak counters but KEEP every player account.
+        await sbRest("rf_users?id=gt.0", {
+          method: "PATCH",
+          body: JSON.stringify({ bonus_points: 0, streak_days: 0 }),
+        });
+        return jsonResp({ ok: true, players_kept: true });
       }
 
       if (path === "/api/admin/reevaluate-all" && method === "POST") {
