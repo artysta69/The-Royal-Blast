@@ -1,17 +1,1 @@
-{
-  "name": "The Royal Blast — Competitive League",
-  "short_name": "Royal Blast",
-  "start_url": "../",
-  "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
-  "orientation": "portrait-primary",
-  "icons": [
-    {
-      "src": "../logo.webp",
-      "sizes": "512x512",
-      "type": "image/webp",
-      "purpose": "any maskable"
-    }
-  ]
-}
+{"background_color":"#0b1120","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icon-512.png","type":"image/png"}],"id":"../","name":"The Royal Blast — Competitive Farts League","orientation":"portrait-primary","scope":"../","short_name":"Royal Blast","start_url":"../","theme_color":"#0b1120"}

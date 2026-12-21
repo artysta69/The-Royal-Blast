@@ -13,7 +13,7 @@
   <title>The Royal Blast — Competitive Fart League</title>
   <meta name="description" content="👑 The Greatest Competition Game of the Century! COMPETITIVE FARTS LEAGUE, 50 Trophies, Blast-Off Arena, and Royal Trading Cards." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://artysta69.github.io/the-royal-flush/the-royal-blast/" />
+  <meta property="og:url" content="https://artysta69.github.io/The-Royal-Blast/" />
   <meta property="og:title" content="👑 The Royal Blast — Competitive League" />
   <meta property="og:description" content="The Greatest Competition Game of the Century! COMPETITIVE FARTS LEAGUE, 50 Trophies, Battle Arena & Royal Cards." />
   <meta property="og:image" content="logo.webp" />
@@ -24,10 +24,11 @@
   <meta name="twitter:title" content="👑 The Royal Blast — Competitive League" />
   <meta name="twitter:description" content="The Greatest Competition Game of the Century!" />
   <meta name="twitter:image" content="logo.webp" />
-  <link rel="manifest" href="static/manifest.webmanifest?v=2026.12.21.7" />
+  <link rel="manifest" href="static/manifest.webmanifest?v=2026.12.21.8" />
   <link rel="icon" type="image/webp" href="logo.webp" />
-  <link rel="apple-touch-icon" href="logo.webp" />
-  <link rel="stylesheet" href="static/styles.css?v=2026.12.21.7" />
+  <link rel="apple-touch-icon" sizes="180x180" href="static/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="stylesheet" href="static/styles.css?v=2026.12.21.8" />
 </head>
 <body>
   <header class="topbar">
@@ -587,32 +588,64 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="static/comedy_bank.js?v=2026.12.21.7"></script>
-  <script src="static/supabase_config.js?v=2026.12.21.7"></script>
-  <script src="static/supabase_backend.js?v=2026.12.21.7"></script>
-  <script src="static/i18n.js?v=2026.12.21.7"></script>
-  <script src="static/extras.js?v=2026.12.21.7"></script>
-  <script src="static/app.js?v=2026.12.21.7"></script>
+  <script src="static/comedy_bank.js?v=2026.12.21.8"></script>
+  <script src="static/supabase_config.js?v=2026.12.21.8"></script>
+  <script src="static/supabase_backend.js?v=2026.12.21.8"></script>
+  <script src="static/i18n.js?v=2026.12.21.8"></script>
+  <script src="static/extras.js?v=2026.12.21.8"></script>
+  <script src="static/app.js?v=2026.12.21.8"></script>
   <script>
-    // Auto-update checker for iPhone / Android Home Screen PWAs
-    (function checkForAppUpdate() {
-      const CURRENT = "2026.12.21.7";
-      async function poll() {
+    // Always-fresh updates for Android / iPhone Home Screen installs.
+    (function () {
+      const CURRENT = "2026.12.21.8";
+      let reloading = false;
+
+      function reloadOnce(key) {
+        // Guard against reload loops while GitHub Pages CDN propagates.
+        try {
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, "1");
+        } catch (e) {}
+        if (reloading) return;
+        reloading = true;
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", CURRENT + "-" + Date.now());
+        window.location.replace(url.toString());
+      }
+
+      async function checkVersion() {
         try {
           const res = await fetch("static/version.json?t=" + Date.now(), { cache: "no-store" });
           if (!res.ok) return;
           const data = await res.json();
-          if (data && data.v && data.v !== CURRENT) {
-            const url = new URL(window.location.href);
-            url.searchParams.set("v", data.v);
-            window.location.replace(url.toString());
-          }
+          if (data && data.v && data.v !== CURRENT) reloadOnce("rb-updated-to-" + data.v);
         } catch (e) {}
       }
-      poll();
+
+      // Service worker: network-first HTML, so opening the installed app
+      // loads the latest uploaded version instead of a cached shell.
+      let registration = null;
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        const hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker
+          .register("sw.js", { updateViaCache: "none" })
+          .then((reg) => { registration = reg; reg.update().catch(() => {}); })
+          .catch(() => {});
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (hadController) reloadOnce("rb-sw-" + CURRENT);
+        });
+      }
+
+      function onWake() {
+        checkVersion();
+        if (registration) registration.update().catch(() => {});
+      }
+      checkVersion();
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") poll();
+        if (document.visibilityState === "visible") onWake();
       });
+      window.addEventListener("pageshow", onWake); // bfcache restore (iOS/Android resume)
+      window.addEventListener("focus", onWake);
     })();
   </script>
 </body>
