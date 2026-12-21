@@ -2445,6 +2445,215 @@ const DR_FLUSH_WIND_DIAGNOSIS = {
   },
 };
 
+// Extra Dr. Flush Wind Checkup lines (merged into the tiers above; seeded picker uses full arrays)
+const DR_FLUSH_WIND_EXTRA = {
+  en: {
+    1: {
+      dx: [
+        "A nearly invisible vapor event. The nose knows, the ears have filed a missing-person report.",
+        "Stealth mode confirmed: zero fanfare, full chemical consequences.",
+        "That was less a fart and more a strongly worded rumor from your colon.",
+        "Silent release with a suspicious aftertaste in the air. Somewhere, a candle just gave up.",
+      ],
+      rx: [
+        "Rx: Walk briskly, look innocent, and let the ventilation handle your legal defense.",
+        "Rx: Open a window before the room starts assigning blame alphabetically.",
+        "Rx: Mint tea, fresh air, and absolutely no triumphant grin.",
+        "Rx: Retire the hard-boiled eggs from active duty for 24 hours.",
+      ],
+    },
+    2: {
+      dx: [
+        "A clean, confident toot with excellent posture. Your gut just passed its annual inspection.",
+        "Balanced pressure, tidy acoustics, no collateral damage. Textbook wind management.",
+        "That sounded like a tiny trumpet announcing that lunch has been processed.",
+        "Healthy resonance with a neat finish. Even your chair seems quietly impressed.",
+      ],
+      rx: [
+        "Rx: Continue normal operations and accept this gold star for digestive teamwork.",
+        "Rx: Water, a short walk, and no need to alert the authorities.",
+        "Rx: Keep the fiber coming; your exhaust system appreciates the maintenance.",
+        "Rx: Cleared for sofas, meetings, and modest bragging.",
+      ],
+    },
+    3: {
+      dx: [
+        "A full brass section just performed from a venue with very questionable acoustics.",
+        "That vibrato had range, confidence, and at least two dramatic key changes.",
+        "Your colon delivered a solo so polished the curtains applauded.",
+        "High-pressure artistry: part trombone, part motorcycle, entirely unforgettable.",
+      ],
+      rx: [
+        "Rx: Hydrate the orchestra and check nearby picture frames for vibration damage.",
+        "Rx: Take a bow from a safe distance; the encore may be loading.",
+        "Rx: Record the recipe that caused this masterpiece for future competitions.",
+        "Rx: Avoid quiet elevators until your brass section takes an intermission.",
+      ],
+    },
+    4: {
+      dx: [
+        "That wet flutter crossed from comedy into a full underwear risk assessment.",
+        "Warning: the sound had texture, and texture is where confidence goes to die.",
+        "Your colon just knocked twice and asked if anyone was home.",
+        "A bubbly little gamble with consequences written all over the acoustics.",
+      ],
+      rx: [
+        "Rx: No encore. Walk—do not run—to the nearest bathroom and investigate.",
+        "Rx: Sit down carefully, avoid sneezing, and treat the next rumble as a fire alarm.",
+        "Rx: Plain toast, water, and a respectful pause from spicy experiments.",
+        "Rx: Keep spare pants within reach until this weather system passes.",
+      ],
+    },
+    5: {
+      dx: [
+        "That was not flatulence; that was your digestive tract launching a weather satellite.",
+        "Seismic readings confirm a localized thunder event with a suspicious bean aroma.",
+        "A cathedral-shaking blast. Somewhere, a tuba just felt professionally threatened.",
+        "Legendary pressure, operatic sustain, and enough bass to rearrange loose change.",
+      ],
+      rx: [
+        "Rx: Ventilate the building, hydrate, and give your colon a formal day off.",
+        "Rx: No candles, no lighters, no victory lap near open flames.",
+        "Rx: Rice, bananas, tea, and a temporary ceasefire with cabbage.",
+        "Rx: Frame the score, apologize to the furniture, and step outside for fresh air.",
+      ],
+    },
+  },
+  es: {
+    1: {
+      dx: [
+        "Evento de vapor casi invisible: la nariz lo sabe y los oídos han denunciado su desaparición.",
+        "Modo sigiloso confirmado: cero fanfarria y todas las consecuencias químicas.",
+        "Eso fue menos un pedo y más un rumor muy serio procedente de tu colon.",
+        "Escape silencioso con regusto sospechoso en el aire. En algún lugar, una vela acaba de rendirse.",
+      ],
+      rx: [
+        "Receta: Camina con decisión, pon cara inocente y deja que la ventilación lleve tu defensa legal.",
+        "Receta: Abre una ventana antes de que la habitación empiece a repartir culpas por orden alfabético.",
+        "Receta: Infusión de menta, aire fresco y nada de sonrisa triunfal.",
+        "Receta: Retira los huevos duros del servicio activo durante 24 horas.",
+      ],
+    },
+    2: {
+      dx: [
+        "Pedito limpio y seguro, con una postura excelente. Tu tripa acaba de pasar la inspección anual.",
+        "Presión equilibrada, acústica ordenada y cero daños colaterales. Gestión de viento de manual.",
+        "Sonó como una trompetita anunciando que la comida ya ha sido procesada.",
+        "Resonancia sana con final limpio. Hasta la silla parece discretamente impresionada.",
+      ],
+      rx: [
+        "Receta: Sigue con tu vida y acepta esta estrella dorada al trabajo digestivo en equipo.",
+        "Receta: Agua, un paseo corto y no hace falta avisar a las autoridades.",
+        "Receta: Mantén la fibra; tu sistema de escape agradece el mantenimiento.",
+        "Receta: Apto para sofás, reuniones y presumir con moderación.",
+      ],
+    },
+    3: {
+      dx: [
+        "Toda una sección de viento metal actuando en una sala con una acústica muy cuestionable.",
+        "Ese vibrato tenía rango, confianza y al menos dos cambios dramáticos de tonalidad.",
+        "Tu colon ofreció un solo tan pulido que hasta las cortinas aplaudieron.",
+        "Arte a alta presión: parte trombón, parte motocicleta y totalmente inolvidable.",
+      ],
+      rx: [
+        "Receta: Hidrata a la orquesta y revisa si los cuadros han sufrido daños por vibración.",
+        "Receta: Haz una reverencia desde una distancia segura; el bis podría estar cargando.",
+        "Receta: Apunta la receta que causó esta obra maestra para futuras competiciones.",
+        "Receta: Evita ascensores silenciosos hasta que tu sección de metales haga un descanso.",
+      ],
+    },
+    4: {
+      dx: [
+        "Ese burbujeo húmedo pasó de comedia a evaluación completa de riesgo para la ropa interior.",
+        "Advertencia: el sonido tenía textura, y la textura es donde muere la confianza.",
+        "Tu colon acaba de llamar dos veces y preguntar si había alguien en casa.",
+        "Una pequeña apuesta burbujeante con las consecuencias escritas en toda la acústica.",
+      ],
+      rx: [
+        "Receta: Nada de bis. Camina —sin correr— al baño más cercano e investiga.",
+        "Receta: Siéntate con cuidado, evita estornudar y trata el próximo rugido como alarma de incendio.",
+        "Receta: Pan tostado, agua y una pausa respetuosa de los experimentos picantes.",
+        "Receta: Ten pantalones de repuesto a mano hasta que pase este sistema meteorológico.",
+      ],
+    },
+    5: {
+      dx: [
+        "Eso no fue flatulencia: fue tu aparato digestivo lanzando un satélite meteorológico.",
+        "Los sensores sísmicos confirman un trueno localizado con sospechoso aroma a judías.",
+        "Explosión capaz de sacudir una catedral. En algún lugar, una tuba se siente profesionalmente amenazada.",
+        "Presión legendaria, sustain operístico y graves suficientes para reordenar la calderilla.",
+      ],
+      rx: [
+        "Receta: Ventila el edificio, hidrátate y dale a tu colon un día libre oficial.",
+        "Receta: Nada de velas, mecheros ni vuelta de honor cerca de llamas.",
+        "Receta: Arroz, plátano, infusión y alto el fuego temporal con la col.",
+        "Receta: Enmarca la puntuación, pide perdón a los muebles y sal a tomar aire fresco.",
+      ],
+    },
+  },
+  ru: {
+    1: {
+      dx: [
+        "Почти невидимое паровое событие: нос всё понял, а уши подали заявление о пропаже.",
+        "Режим невидимки подтверждён: ноль фанфар и полные химические последствия.",
+      ],
+      rx: [
+        "Рецепт: Иди уверенно, делай невинное лицо и доверь защиту вентиляции.",
+        "Рецепт: Открой окно, пока комната не начала назначать виновных по алфавиту.",
+      ],
+    },
+    2: {
+      dx: [
+        "Чистый, уверенный звук с отличной осанкой. Кишечник прошёл ежегодный техосмотр.",
+        "Сбалансированное давление и аккуратная акустика без сопутствующего ущерба.",
+      ],
+      rx: [
+        "Рецепт: Продолжай обычную жизнь и прими золотую звезду за командную работу пищеварения.",
+        "Рецепт: Вода, короткая прогулка — вызывать власти не требуется.",
+      ],
+    },
+    3: {
+      dx: [
+        "Целая духовая секция выступила в зале с весьма сомнительной акустикой.",
+        "В этом вибрато были диапазон, уверенность и минимум две драматичные смены тональности.",
+      ],
+      rx: [
+        "Рецепт: Напои оркестр водой и проверь картины на повреждения от вибрации.",
+        "Рецепт: Поклонись с безопасного расстояния: бис может уже загружаться.",
+      ],
+    },
+    4: {
+      dx: [
+        "Это влажное бульканье перешло из комедии в полную оценку риска для белья.",
+        "Предупреждение: у звука была текстура, а текстура убивает уверенность.",
+      ],
+      rx: [
+        "Рецепт: Никакого биса. Иди — не беги — в ближайший туалет и проверяй обстановку.",
+        "Рецепт: Садись осторожно, не чихай и считай следующий гул пожарной тревогой.",
+      ],
+    },
+    5: {
+      dx: [
+        "Это была не газация, а запуск метеорологического спутника пищеварительным трактом.",
+        "Сейсмодатчики подтверждают локальный гром с подозрительным ароматом фасоли.",
+      ],
+      rx: [
+        "Рецепт: Проветри здание, пей воду и дай кишечнику официальный выходной.",
+        "Рецепт: Никаких свечей и зажигалок — и никакого круга почёта у открытого огня.",
+      ],
+    },
+  },
+};
+for (const [lang, tiers] of Object.entries(DR_FLUSH_WIND_EXTRA)) {
+  const pack = DR_FLUSH_WIND_DIAGNOSIS[lang];
+  if (!pack) continue;
+  for (const [tier, lines] of Object.entries(tiers)) {
+    if (!pack[tier]) continue;
+    pack[tier].dx.push(...lines.dx);
+    pack[tier].rx.push(...lines.rx);
+  }
+}
+
 window.getDrFlushWindDiagnosis = function (aiScores, totalScore, lang, seedStr = "") {
   let hash = 0;
   const s = String(seedStr || totalScore || "wind");
@@ -2465,8 +2674,10 @@ window.getDrFlushWindDiagnosis = function (aiScores, totalScore, lang, seedStr =
   }
   const pack = DR_FLUSH_WIND_DIAGNOSIS[lang] || DR_FLUSH_WIND_DIAGNOSIS.en;
   const entry = pack[tier] || pack[2];
-  const dx = entry.dx[hash % entry.dx.length];
-  const rx = entry.rx[((hash >>> 4) + tier) % entry.rx.length];
+  // Mix higher hash bits for line choice: tier already uses hash % 5, so
+  // hash % dx.length would only ever reach 2 diagnoses in pool-picked tiers.
+  const dx = entry.dx[(((hash >>> 8) ^ hash) >>> 0) % entry.dx.length];
+  const rx = entry.rx[((((hash >>> 16) ^ (hash >>> 4)) >>> 0) + tier) % entry.rx.length];
   return {
     status: entry.status,
     level: entry.level,
