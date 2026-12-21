@@ -535,6 +535,7 @@ function renderHero() {
           }
           ${renderCelebQuoteBox(potd, 1)}
           ${renderThemeSongBox(potd)}
+          ${renderMedicalReportButton(potd)}
         </div>
       </div>
     `;
@@ -575,15 +576,102 @@ function getCategoryLabel(cat) {
   return dict[trKey] || cat.name;
 }
 
-function renderDrFlushBox(bristolType, seedStr = "", isFart = false, aiScores = null, totalScore = 0) {
-  let d = null;
-  if (isFart) {
-    if (!window.getDrFlushWindDiagnosis) return "";
-    d = window.getDrFlushWindDiagnosis(aiScores, totalScore, state.lang, seedStr);
-  } else {
-    if (!window.getDrFlushDiagnosis || !bristolType) return "";
-    d = window.getDrFlushDiagnosis(bristolType, state.lang, seedStr);
+const medicalReports = new Map();
+let activeMedicalReport = null;
+
+function medicalLabels() {
+  return window.getMedicalReportLabels
+    ? window.getMedicalReportLabels(state.lang)
+    : { button: "🏥 Official Medical Report" };
+}
+
+// Diagnosis for ANY entry, generated on the fly and seeded by the entry so
+// it is stable across renders. Old entries may lack division, media_type,
+// ai_bristol_type, ai_scores or ai_total_score (pre-Blast / shared-backend
+// rows, or rows written before those fields existed). The Royal Blast is
+// farts-only, so anything that is not explicitly a poop entry with a Bristol
+// type gets a wind diagnosis instead of no diagnosis at all. This must
+// NEVER return null: the medical-report button depends on it, and returning
+// "" here is what made the button vanish on old entries.
+function diagnosisForEntry(bristolType, seedStr, isFart, aiScores, totalScore) {
+  try {
+    if (!isFart && bristolType && window.getDrFlushDiagnosis) {
+      return window.getDrFlushDiagnosis(bristolType, state.lang, seedStr);
+    }
+    if (window.getDrFlushWindDiagnosis) {
+      return window.getDrFlushWindDiagnosis(aiScores || {}, totalScore || 0, state.lang, seedStr);
+    }
+    if (bristolType && window.getDrFlushDiagnosis) {
+      return window.getDrFlushDiagnosis(bristolType, state.lang, seedStr);
+    }
+  } catch (e) {
+    // fall through to the built-in fallback below
   }
+  const es = state.lang === "es";
+  return {
+    header: es ? "🩺 Chequeo de Viento del Dr. Flush" : "🩺 Dr. Flush's Wind Checkup",
+    status: es ? "Evento de Metano" : "Methane Event",
+    level: "mid",
+    dx: es
+      ? "El laboratorio confirma un evento de flatulencia de origen gaseoso y consecuencias cómicas."
+      : "The lab confirms a flatulence event of gaseous origin and comic consequences.",
+    rx: es
+      ? "Receta: Ventila la habitación, hidrátate y sigue compitiendo."
+      : "Rx: Air out the room, hydrate, and keep competing.",
+    disclaimer: es
+      ? "Solo para reír — no es consejo médico real."
+      : "For laughs only — not real medical advice.",
+  };
+}
+
+function registerMedicalReport(diagnosis, seedStr, meta, totalScore) {
+  const key = String(seedStr || `${Date.now()}-${Math.random()}`);
+  medicalReports.set(key, {
+    diagnosis,
+    username: (meta && meta.username) || state.profile.username || "—",
+    title: (meta && meta.title) || "",
+    score: meta && meta.total_points != null ? meta.total_points : totalScore || 0,
+    created_at: (meta && meta.created_at) || new Date().toISOString(),
+    id: meta && meta.id,
+  });
+  return key;
+}
+
+function medicalReportButtonHtml(key) {
+  return `<button type="button" class="medical-report-btn" data-medical-report="${escapeHtml(key)}">${escapeHtml(medicalLabels().button)}</button>`;
+}
+
+// Standalone 🏥 button for any submission-shaped object, however old or
+// incomplete its fields are. Used on surfaces that don't render the full
+// Dr. Flush box (Pick of the Day, profile list, Arena) so every entry —
+// old or new — can open its official medical report.
+function renderMedicalReportButton(s) {
+  if (!s) return "";
+  const seedStr = `${s.id != null ? s.id : ""}:${s.title || ""}:${s.created_at || ""}`;
+  const isFart = s.division === "fart" || s.media_type === "audio" || s.division !== "poop";
+  const score = s.total_points != null ? s.total_points : s.ai_total_score;
+  const d = diagnosisForEntry(
+    s.ai_bristol_type,
+    seedStr,
+    isFart,
+    s.ai_scores,
+    s.ai_total_score != null ? s.ai_total_score : score
+  );
+  const key = registerMedicalReport(d, seedStr, {
+    id: s.id,
+    username: s.username,
+    title: trSaved(s.title || ""),
+    total_points: score,
+    created_at: s.created_at,
+  }, score);
+  return medicalReportButtonHtml(key);
+}
+
+function renderDrFlushBox(bristolType, seedStr = "", isFart = false, aiScores = null, totalScore = 0, meta = null) {
+  // Never bail out with "": old entries missing division/bristol/scores used
+  // to lose both the Dr. Flush box and the medical-report button here.
+  const d = diagnosisForEntry(bristolType, seedStr, isFart, aiScores, totalScore);
+  const key = registerMedicalReport(d, seedStr, meta, totalScore);
   return `
     <div class="dr-flush-box">
       <div class="dr-flush-head">
@@ -594,7 +682,304 @@ function renderDrFlushBox(bristolType, seedStr = "", isFart = false, aiScores = 
       <div class="dr-flush-rx">${escapeHtml(d.rx)}</div>
       <div class="dr-flush-disclaimer">${escapeHtml(d.disclaimer)}</div>
     </div>
+    ${medicalReportButtonHtml(key)}
   `;
+}
+
+function medicalReportNo(report) {
+  const base = String(report.id || report.title || report.username || "RB");
+  let hash = 0;
+  for (let i = 0; i < base.length; i++) hash = (hash * 33 + base.charCodeAt(i)) >>> 0;
+  return `RB-${String(hash % 1000000).padStart(6, "0")}`;
+}
+
+function medicalReportDate(report) {
+  const dt = new Date(report.created_at);
+  if (isNaN(dt.getTime())) return String(report.created_at || "");
+  try {
+    return dt.toLocaleDateString(state.lang, { year: "numeric", month: "long", day: "numeric" });
+  } catch (e) {
+    return dt.toISOString().slice(0, 10);
+  }
+}
+
+function medicalReportText(report) {
+  const L = medicalLabels();
+  const d = report.diagnosis;
+  return [
+    `🏥 ${L.hospital} — ${L.dept}`,
+    `${L.reportTitle} · ${L.reportNo} ${medicalReportNo(report)}`,
+    `${L.patient}: ${report.username}`,
+    `${L.date}: ${medicalReportDate(report)}`,
+    report.title ? `${L.entry}: ${report.title}` : null,
+    `${L.score}: ${report.score} ${L.points}`,
+    ``,
+    `${L.diagnosis} (${d.status}): ${d.dx}`,
+    `${L.treatment}: ${d.rx}`,
+    ``,
+    `${L.doctor}: Dr. Flush 🩺`,
+    L.disclaimer,
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
+}
+
+function openMedicalReport(key) {
+  const report = medicalReports.get(String(key));
+  const modal = $("#medicalReportModal");
+  if (!report || !modal) return;
+  activeMedicalReport = report;
+  const L = medicalLabels();
+  const d = report.diagnosis;
+  $("#medicalReportDoc").innerHTML = `
+    <div class="medical-doc">
+      <div class="medical-doc-head">
+        <div class="medical-cross">✚</div>
+        <div>
+          <div class="medical-hospital">${escapeHtml(L.hospital)}</div>
+          <div class="medical-dept">${escapeHtml(L.dept)}</div>
+        </div>
+        <div class="medical-report-no">${escapeHtml(L.reportNo)}<br><strong>${escapeHtml(medicalReportNo(report))}</strong></div>
+      </div>
+      <h3 class="medical-doc-title">${escapeHtml(L.reportTitle)}</h3>
+      <div class="medical-fields">
+        <div><span>${escapeHtml(L.patient)}</span><strong>${escapeHtml(report.username)}</strong></div>
+        <div><span>${escapeHtml(L.date)}</span><strong>${escapeHtml(medicalReportDate(report))}</strong></div>
+        ${report.title ? `<div><span>${escapeHtml(L.entry)}</span><strong>${escapeHtml(report.title)}</strong></div>` : ""}
+        <div><span>${escapeHtml(L.score)}</span><strong>${escapeHtml(String(report.score))} ${escapeHtml(L.points)}</strong></div>
+      </div>
+      <div class="medical-section">
+        <h4>🩺 ${escapeHtml(L.diagnosis)} — ${escapeHtml(d.status)}</h4>
+        <p>${escapeHtml(d.dx)}</p>
+      </div>
+      <div class="medical-section medical-treatment">
+        <h4>💊 ${escapeHtml(L.treatment)}</h4>
+        <p>${escapeHtml(d.rx)}</p>
+      </div>
+      <div class="medical-sign-row">
+        <div class="medical-stamp"><span>${escapeHtml(L.stamp)}</span><strong>${escapeHtml(L.stampSub)}</strong><span>✚</span></div>
+        <div class="medical-sign">
+          <div class="medical-signature">Dr. Flush</div>
+          <div class="medical-sign-line"></div>
+          <div class="medical-sign-label">${escapeHtml(L.doctor)} · Dr. Flush</div>
+        </div>
+      </div>
+      <p class="medical-disclaimer">${escapeHtml(L.disclaimer)}</p>
+    </div>
+  `;
+  $("#shareMedicalReportBtn").textContent = L.share;
+  $("#downloadMedicalReportBtn").textContent = L.download;
+  $("#copyMedicalReportBtn").textContent = L.copy;
+  $("#closeMedicalReportBtn").textContent = L.close;
+  modal.classList.remove("hidden");
+}
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawMedicalReportCanvas(report) {
+  const L = medicalLabels();
+  const d = report.diagnosis;
+  const W = 1080;
+  const H = 1350;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fffdf5";
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#0f766e";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(28, 28, W - 56, H - 56);
+  // Header
+  ctx.fillStyle = "#0f766e";
+  ctx.fillRect(28, 28, W - 56, 150);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 92px Arial, sans-serif";
+  ctx.fillText("✚", 64, 140);
+  ctx.font = "800 52px Arial, sans-serif";
+  ctx.fillText(L.hospital, 180, 98);
+  ctx.font = "600 34px Arial, sans-serif";
+  ctx.fillText(L.dept, 182, 148);
+  ctx.textAlign = "right";
+  ctx.font = "600 26px Arial, sans-serif";
+  ctx.fillText(L.reportNo, W - 64, 92);
+  ctx.font = "800 34px Arial, sans-serif";
+  ctx.fillText(medicalReportNo(report), W - 64, 138);
+  ctx.textAlign = "left";
+  // Title
+  ctx.fillStyle = "#134e4a";
+  ctx.font = "800 54px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillText(L.reportTitle.toUpperCase(), W / 2, 262);
+  ctx.textAlign = "left";
+  ctx.strokeStyle = "#99f6e4";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(90, 292);
+  ctx.lineTo(W - 90, 292);
+  ctx.stroke();
+  // Fields
+  let y = 356;
+  const fields = [
+    [L.patient, report.username],
+    [L.date, medicalReportDate(report)],
+    ...(report.title ? [[L.entry, report.title]] : []),
+    [L.score, `${report.score} ${L.points}`],
+  ];
+  ctx.font = "600 32px Arial, sans-serif";
+  for (const [label, value] of fields) {
+    ctx.fillStyle = "#64748b";
+    ctx.fillText(`${label}:`, 90, y);
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "700 34px Arial, sans-serif";
+    const valueLines = wrapCanvasText(ctx, value, W - 430);
+    valueLines.forEach((line, i) => ctx.fillText(line, 400, y + i * 42));
+    y += Math.max(52, valueLines.length * 42 + 12);
+    ctx.font = "600 32px Arial, sans-serif";
+  }
+  // Sections
+  const section = (heading, body, accent) => {
+    y += 18;
+    ctx.fillStyle = accent;
+    ctx.fillRect(90, y - 38, 10, 54);
+    ctx.fillStyle = "#134e4a";
+    ctx.font = "800 38px Arial, sans-serif";
+    wrapCanvasText(ctx, heading, W - 220).forEach((line) => {
+      ctx.fillText(line, 124, y);
+      y += 46;
+    });
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "400 36px Georgia, serif";
+    wrapCanvasText(ctx, body, W - 200).forEach((line) => {
+      ctx.fillText(line, 124, y + 8);
+      y += 50;
+    });
+    y += 22;
+  };
+  section(`🩺 ${L.diagnosis} — ${d.status}`, d.dx, "#0f766e");
+  section(`💊 ${L.treatment}`, d.rx, "#b45309");
+  // Stamp
+  ctx.save();
+  ctx.translate(255, H - 215);
+  ctx.rotate(-0.22);
+  ctx.strokeStyle = "rgba(15,118,110,0.75)";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 118, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 102, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(15,118,110,0.85)";
+  ctx.textAlign = "center";
+  ctx.font = "800 25px Arial, sans-serif";
+  wrapCanvasText(ctx, L.stamp, 180).forEach((line, i, arr) =>
+    ctx.fillText(line, 0, -34 + i * 30 - (arr.length - 1) * 8)
+  );
+  ctx.font = "900 30px Arial, sans-serif";
+  ctx.fillText(L.stampSub, 0, 34);
+  ctx.font = "700 34px Arial, sans-serif";
+  ctx.fillText("✚", 0, 78);
+  ctx.restore();
+  // Signature
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#1e3a8a";
+  ctx.font = "italic 700 72px 'Segoe Script', 'Brush Script MT', cursive";
+  ctx.fillText("Dr. Flush", W - 430, H - 205);
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W - 450, H - 178);
+  ctx.lineTo(W - 90, H - 178);
+  ctx.stroke();
+  ctx.fillStyle = "#64748b";
+  ctx.font = "600 27px Arial, sans-serif";
+  ctx.fillText(`${L.doctor} · Dr. Flush`, W - 450, H - 138);
+  // Disclaimer
+  ctx.font = "italic 24px Arial, sans-serif";
+  ctx.fillStyle = "#94a3b8";
+  ctx.textAlign = "center";
+  wrapCanvasText(ctx, L.disclaimer, W - 160).forEach((line, i) =>
+    ctx.fillText(line, W / 2, H - 82 + i * 30)
+  );
+  ctx.textAlign = "left";
+  return canvas;
+}
+
+function medicalReportFilename(report) {
+  const slug = String(report.title || report.username || "report")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `medical-report-${slug || "royal-blast"}.png`;
+}
+
+function downloadMedicalReport() {
+  if (!activeMedicalReport) return;
+  const canvas = drawMedicalReportCanvas(activeMedicalReport);
+  const a = document.createElement("a");
+  a.download = medicalReportFilename(activeMedicalReport);
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+  showToast(medicalLabels().downloaded);
+}
+
+async function copyMedicalReportText() {
+  if (!activeMedicalReport) return false;
+  try {
+    await navigator.clipboard.writeText(medicalReportText(activeMedicalReport));
+    showToast(medicalLabels().copied);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function shareMedicalReport() {
+  if (!activeMedicalReport) return;
+  const report = activeMedicalReport;
+  const L = medicalLabels();
+  const text = medicalReportText(report);
+  const canvas = drawMedicalReportCanvas(report);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (blob) {
+    const file = new File([blob], medicalReportFilename(report), { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], text, title: L.reportTitle });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+  }
+  if (navigator.share) {
+    try {
+      await navigator.share({ text, title: L.reportTitle });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  // Fallback: download the PNG and copy the text.
+  downloadMedicalReport();
+  await copyMedicalReportText();
 }
 
 function renderCelebQuoteBox(sub, count = 1) {
@@ -722,7 +1107,7 @@ function renderFeed() {
               <div class="score-bars">${renderScoreBars(s.ai_scores, rubric)}</div>
             </div>
 
-            ${renderDrFlushBox(s.ai_bristol_type, `${s.id}:${s.title}:${s.created_at}`, isFart, s.ai_scores, s.ai_total_score)}
+            ${renderDrFlushBox(s.ai_bristol_type, `${s.id}:${s.title}:${s.created_at}`, isFart, s.ai_scores, s.ai_total_score, { id: s.id, username: s.username, title: trSaved(s.title), total_points: s.total_points, created_at: s.created_at })}
             ${renderCelebQuoteBox(s, 1)}
             ${renderThemeSongBox(s)}
 
@@ -1063,6 +1448,7 @@ function renderTrophies() {
               <div>
                 <strong>${escapeHtml(trSaved(s.title))}</strong>
                 <div class="muted">${isFart ? t("divFartMini") : `💩 Bristol ${s.ai_bristol_type}`} • ⭐ ${s.total_points} ${t("pts")} • ⚔️ ELO ${s.elo_rating || 1200} • ${timeAgo(s.created_at)}</div>
+                ${renderMedicalReportButton(s)}
               </div>
               <button type="button" class="card-export-btn" data-card-id="${s.id}">${t("exportCard")}</button>
             </div>`;
@@ -2064,7 +2450,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
       <div class="score-bars" style="margin-bottom:12px;">
         ${renderScoreBars(sub.ai_scores, activeRubric)}
       </div>
-      <div style="margin-bottom:12px;">${renderDrFlushBox(sub.ai_bristol_type, `${sub.id}:${sub.title}:${sub.created_at}`, isFart, sub.ai_scores, sub.ai_total_score)}</div>
+      <div style="margin-bottom:12px;">${renderDrFlushBox(sub.ai_bristol_type, `${sub.id}:${sub.title}:${sub.created_at}`, isFart, sub.ai_scores, sub.ai_total_score, { id: sub.id, username: sub.username || state.profile.username, title: sub.title, total_points: sub.total_points, created_at: sub.created_at })}</div>
       <div style="margin-bottom:12px;">${renderCelebQuoteBox(sub, 1)}</div>
       <div style="margin-bottom:12px;">${renderThemeSongBox(sub)}</div>
       <div class="bonus-chips">
@@ -2820,6 +3206,7 @@ async function loadBattleMatchup(excludeCurrent = false) {
             <span class="bonus-chip">⭐ ${sub.total_points} ${t("pts")}</span>
             <span class="bonus-chip">🏆 ${sub.battle_wins || 0}W - ${sub.battle_losses || 0}L</span>
           </div>
+          ${renderMedicalReportButton(sub)}
           ${voteArea}
         </div>
       </div>
@@ -2842,6 +3229,31 @@ if ($("#cardBlurCheck")) $("#cardBlurCheck").addEventListener("change", () => {
     window.RoyalExtras.renderTradingCard($("#tradingCardCanvas"), state.activeCardSub, rubric, ($("#cardBlurCheck") ? $("#cardBlurCheck").checked : false), state.lang);
   }
 });
+
+// Official medical report modal controls
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-medical-report]");
+  if (btn) openMedicalReport(btn.dataset.medicalReport);
+});
+if ($("#closeMedicalReportBtn")) {
+  $("#closeMedicalReportBtn").addEventListener("click", () =>
+    $("#medicalReportModal").classList.add("hidden")
+  );
+}
+if ($("#medicalReportBackdrop")) {
+  $("#medicalReportBackdrop").addEventListener("click", () =>
+    $("#medicalReportModal").classList.add("hidden")
+  );
+}
+if ($("#shareMedicalReportBtn")) {
+  $("#shareMedicalReportBtn").addEventListener("click", shareMedicalReport);
+}
+if ($("#downloadMedicalReportBtn")) {
+  $("#downloadMedicalReportBtn").addEventListener("click", downloadMedicalReport);
+}
+if ($("#copyMedicalReportBtn")) {
+  $("#copyMedicalReportBtn").addEventListener("click", copyMedicalReportText);
+}
 
 $("#closeCardBtn").addEventListener("click", () => $("#cardModal").classList.add("hidden"));
 $("#cardModalBackdrop").addEventListener("click", () => $("#cardModal").classList.add("hidden"));
