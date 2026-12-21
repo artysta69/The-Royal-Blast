@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Royal Blast" />
+  <title>The Royal Blast — Competitive Fart League</title>
+  <meta name="description" content="👑 The Greatest Competition Game of the Century! COMPETITIVE FARTS LEAGUE, 50 Trophies, Blast-Off Arena, and Royal Trading Cards." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://artysta69.github.io/the-royal-flush/the-royal-blast/" />
+  <meta property="og:title" content="👑 The Royal Blast — Competitive League" />
+  <meta property="og:description" content="The Greatest Competition Game of the Century! COMPETITIVE FARTS LEAGUE, 50 Trophies, Battle Arena & Royal Cards." />
+  <meta property="og:image" content="logo.webp" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta property="og:image:type" content="image/webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="👑 The Royal Blast — Competitive League" />
+  <meta name="twitter:description" content="The Greatest Competition Game of the Century!" />
+  <meta name="twitter:image" content="logo.webp" />
+  <link rel="manifest" href="static/manifest.webmanifest?v=2026.12.21.6" />
+  <link rel="icon" type="image/webp" href="logo.webp" />
+  <link rel="apple-touch-icon" href="logo.webp" />
+  <link rel="stylesheet" href="static/styles.css?v=2026.12.21.6" />
+</head>
+<body>
+  <!-- STARTUP SPLASH ANIMATION -->
+  <div id="splashOverlay" class="splash-overlay hidden">
+    <div class="splash-burst"></div>
+    <div class="splash-confetti" aria-hidden="true">
+      <span>👑</span><span>🎺</span><span>💨</span><span>🪠</span><span>✨</span><span>🏆</span>
+    </div>
+    <div class="splash-content">
+      <div class="splash-crown">👑</div>
+      <img src="logo.webp" alt="The Royal Blast" class="splash-logo" />
+      <h1 class="splash-title">THE ROYAL BLAST</h1>
+      <p class="splash-sub" id="splashTagline">May the Best Blast Win</p>
+      <button type="button" id="splashEnterBtn" class="splash-enter-btn">
+        🔊 Tap to Enter
+      </button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="logo.webp" alt="The Royal Blast Logo" class="brand-logo" />
+        <div>
+          <h1>The Royal Blast</h1>
+          <span class="brand-sub">COMPETITIVE FARTS LEAGUE</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <select id="langSelect" class="pill-select" title="Language">
+          <option value="en">🇬🇧 EN</option>
+          <option value="es">🇪🇸 ES</option>
+          <option value="ru">🇷🇺 RU</option>
+          <option value="fr">🇫🇷 FR</option>
+          <option value="de">🇩🇪 DE</option>
+          <option value="pt">🇵🇹 PT</option>
+          <option value="it">🇮🇹 IT</option>
+        </select>
+        <button id="sfxToggleBtn" class="pill-btn active" title="Toggle fanfare sound effects">
+          🔊 SFX: ON
+        </button>
+        <div class="profile-btn-wrap">
+          <button id="profileBtn" class="pill-btn user-pill" title="Change player profile">
+            <span id="currentAvatar">🚽</span>
+            <span id="currentUsername">PlayerOne</span>
+          </button>
+        </div>
+        <button id="adminToggleBtn" class="pill-btn" title="Admin Control Panel">
+          🔐 Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" data-tab="feed">🏆 Feed & Daily Pick</button>
+    <button class="tab active" data-tab="upload">🎙️ Record & Rate</button>
+    <button class="tab" data-tab="arena">⚔️ Blast-Off Arena</button>
+    <button class="tab" data-tab="leaderboard">🥇 Weekly Winners</button>
+    <button class="tab" data-tab="trophies">🏅 My Trophies</button>
+    <button class="tab hidden" id="adminTabBtn" data-tab="settings">🛡️ Admin Panel</button>
+  </nav>
+
+  <main class="container">
+    <!-- FEED TAB -->
+    <section id="tab-feed" class="tab-panel">
+
+      <div class="hero-grid">
+        <div id="pickOfTheDayCard" class="hero-card potd-card">
+          <div class="loading-shimmer">Loading Pick of the Day...</div>
+        </div>
+        <div id="weeklyLeaderCard" class="hero-card leader-card">
+          <div class="loading-shimmer">Loading Weekly Leader...</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Latest Blasts</h2>
+        <div class="sort-group">
+          <button class="chip-btn active" data-sort="newest">Newest</button>
+          <button class="chip-btn" data-sort="top">Top Scored</button>
+        </div>
+      </div>
+
+      <div id="feedList" class="feed-grid"></div>
+    </section>
+
+    <!-- UPLOAD TAB -->
+    <section id="tab-upload" class="tab-panel active">
+      <div class="card upload-card">
+        <form id="uploadForm" novalidate>
+
+          <!-- RECORD SCREEN: three equal big buttons (Gene's approved mockup) -->
+          <div id="fartUploadBox">
+            <div class="record-actions" id="audioDropzone">
+              <input type="file" id="audioInput" accept="audio/*" hidden />
+              <button type="button" id="recordBtn" class="btn-big-action btn-big-record">🎙️ Record Live Fart</button>
+              <span id="recordTimer" class="record-timer hidden">🔴 REC 00:00</span>
+              <button type="button" id="chooseAudioBtn" class="btn-big-action btn-big-upload">📁 Upload Audio File</button>
+              <button type="button" id="enterGameBtn" class="btn-big-action btn-big-enter">🏆 Enter Game</button>
+              <audio id="audioPreview" class="audio-preview hidden" controls></audio>
+            </div>
+          </div>
+
+          <!-- Submit details appear after recording/uploading -->
+          <div id="submitDetails" class="hidden">
+          <div class="form-grid">
+            <div style="display:flex;justify-content:center;">
+              <button type="button" id="randomBothBtn" class="btn-secondary" style="font-size:0.84rem;padding:8px 16px;">🎲 Generate Funny Title &amp; Story</button>
+            </div>
+
+            <label class="field">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>Submission Title *</span>
+                <button type="button" id="randomTitleBtn" class="btn-ghost" style="padding:2px 8px;font-size:0.78rem;" title="Random funny title">🎲</button>
+              </div>
+              <input type="text" id="titleInput" placeholder="e.g. The Monday Morning Masterpiece" maxlength="80" required />
+            </label>
+
+            <label class="field">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>Caption / Backstory</span>
+                <button type="button" id="randomCaptionBtn" class="btn-ghost" style="padding:2px 8px;font-size:0.78rem;" title="Random funny backstory">🎲</button>
+              </div>
+              <textarea id="captionInput" rows="2" placeholder="Coffee count, fiber intake, heroic effort..." maxlength="240"></textarea>
+            </label>
+
+            <label class="field">
+              <span id="judgePersonaLabel">🎙️ Choose Your AI Judge Personality</span>
+              <select id="personaSelect">
+                <option value="sports">⚽ Sports Desk (World Cup Hype)</option>
+                <option value="ramsay">👨‍🍳 Chef Ramsay (Brutal Kitchen Critic)</option>
+                <option value="karen">💁‍♀️ Karen ("I Want the Manager!")</option>
+                <option value="attenborough">🎩 David Attenborough (Nature Doc)</option>
+                <option value="art_critic">🎨 Pretentious Art Critic</option>
+                <option value="grandma">👵 Sweet Grandma (Abuela)</option>
+                <option value="cowboy">🤠 Wild West Sheriff</option>
+                <option value="alien">👽 Alien Anthropologist</option>
+                <option value="pirate">🏴‍☠️ Capt. Blastbeard (Pirate)</option>
+                <option value="noir">🕵️ 1940s Noir Detective</option>
+              </select>
+            </label>
+
+            <div class="field">
+              <span id="fuelTagsLabel">🌮 Fuel Source (Select all that apply)</span>
+              <div class="multi-dropdown" id="fuelDropdown">
+                <button type="button" id="fuelDropdownBtn" class="multi-dropdown-btn">
+                  <span id="fuelSummaryText">Select fuel sources...</span>
+                  <span>▾</span>
+                </button>
+                <div id="fuelDropdownMenu" class="multi-dropdown-menu hidden">
+                  <label class="multi-opt"><input type="checkbox" value="beans" /> <span data-fuel-lbl="beans">🫘 Beans</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="tacos" /> <span data-fuel-lbl="tacos">🌮 Tacos</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="coffee" /> <span data-fuel-lbl="coffee">☕ Coffee</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="spicy" /> <span data-fuel-lbl="spicy">🌶️ Spicy</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="cheese" /> <span data-fuel-lbl="cheese">🧀 Cheese</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="beer" /> <span data-fuel-lbl="beer">🍺 Beer</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="broccoli" /> <span data-fuel-lbl="broccoli">🥦 Broccoli</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="garlic" /> <span data-fuel-lbl="garlic">🧄 Garlic &amp; Onion</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="eggs" /> <span data-fuel-lbl="eggs">🥚 Boiled Eggs</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="kebab" /> <span data-fuel-lbl="kebab">🥙 Kebab / Curry</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="dairy" /> <span data-fuel-lbl="dairy">🥛 Milkshake</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="salad" /> <span data-fuel-lbl="salad">🥗 Salad</span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field" id="companyTimeField">
+              <span id="companyTimeQuestion">💼 Did you fart on company time?</span>
+              <div class="yesno-toggle" id="companyTimeToggle">
+                <button type="button" class="yesno-btn active" data-company-val="no" id="companyNoBtn">No</button>
+                <button type="button" class="yesno-btn" data-company-val="yes" id="companyYesBtn">Yes</button>
+              </div>
+              <input type="checkbox" id="companyTimeInput" hidden />
+            </div>
+
+            <div class="field" id="fartLocationField">
+              <span id="fartLocLabel">📍 Where did you fart? (Select all that apply)</span>
+              <div class="multi-dropdown" id="fartLocDropdown">
+                <button type="button" id="fartLocDropdownBtn" class="multi-dropdown-btn">
+                  <span id="fartLocSummaryText">Select location(s)...</span>
+                  <span>▾</span>
+                </button>
+                <div id="fartLocDropdownMenu" class="multi-dropdown-menu hidden">
+                  <label class="multi-opt"><input type="checkbox" value="home" /> <span data-floc-lbl="home">🏠 At Home</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="elevator" /> <span data-floc-lbl="elevator">🛗 Elevator</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="car" /> <span data-floc-lbl="car">🚗 Car</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="outdoors" /> <span data-floc-lbl="outdoors">🌲 Outdoors</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="mall" /> <span data-floc-lbl="mall">🛍️ Shopping Mall</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="crowd" /> <span data-floc-lbl="crowd">👥 In a Crowd</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="public" /> <span data-floc-lbl="public">👀 In Public</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="grocery" /> <span data-floc-lbl="grocery">🛒 Grocery Store</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="public_bathroom" /> <span data-floc-lbl="public_bathroom">🚻 Public Bathroom</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="blankets" /> <span data-floc-lbl="blankets">🛏️ Under the Blankets</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="office" /> <span data-floc-lbl="office">🏢 Office / Work</span></label>
+                  <label class="multi-opt"><input type="checkbox" value="gym" /> <span data-floc-lbl="gym">🏋️ Gym</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-primary btn-lg">
+            RATE MY FART
+          </button>
+          </div>
+        </form>
+
+        <div id="judgmentResult" class="judgment-result hidden"></div>
+      </div>
+    </section>
+
+    <!-- BATTLE ARENA TAB -->
+    <section id="tab-arena" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="arenaTitle">⚔️ Head-to-Head Blast-Off Arena</h2>
+            <p class="muted" id="arenaSub">Pick the winner! Every victory awards +3 pts and boosts their Chess ELO rating.</p>
+          </div>
+          <button type="button" id="nextBattleBtn" class="btn-secondary">🎲 Next Matchup</button>
+        </div>
+
+        <div id="battleStage" class="battle-stage">
+          <p class="muted">Loading matchup...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD TAB -->
+    <section id="tab-leaderboard" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>👑 Weekly Competition Standings</h2>
+            <p class="muted">Resets every Monday • <span id="resetCountdown">calculating...</span></p>
+          </div>
+          <span class="badge-pill gold">Weekly Winner: +100 pts</span>
+        </div>
+
+        <div class="division-bar age-bar" id="lbAgeBar">
+          <button class="div-pill active" data-age-div="all">All Ages</button>
+          <button class="div-pill" data-age-div="rookie">🐣 Rookie (18–24)</button>
+          <button class="div-pill" data-age-div="prime">⚡ Prime (25–39)</button>
+          <button class="div-pill" data-age-div="veteran">🏅 Veteran (40–54)</button>
+          <button class="div-pill" data-age-div="senior">👑 Senior (55+)</button>
+        </div>
+
+        <div id="bracketChampionsGrid" class="bracket-champs-grid"></div>
+
+        <div id="podium" class="podium"></div>
+        <div id="leaderboardTable" class="leaderboard-table"></div>
+      </div>
+
+      <div class="card">
+        <h3 id="hofTitle">🏛️ Weekly Hall of Fame</h3>
+        <p class="muted" id="hofSub" style="margin-bottom:12px;">Permanent archive of crowned weekly champions.</p>
+        <div id="hallOfFameGrid" class="guide-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3 id="fuelAnalyticsTitle">🌮 Fuel Source Analytics</h3>
+        <p class="muted" id="fuelAnalyticsSub" style="margin-bottom:12px;">Which foods produce the highest-scoring blasts?</p>
+        <div id="fuelStatsGrid" class="guide-grid"></div>
+      </div>
+
+      <div class="card points-guide">
+        <h3>📊 Full Points System Breakdown</h3>
+        <div class="guide-grid" id="pointsGuideGrid"></div>
+      </div>
+    </section>
+
+    <!-- MY TROPHIES & ACHIEVEMENTS TAB -->
+    <section id="tab-trophies" class="tab-panel">
+      <div id="trophyProfileCard" class="card trophy-hero-card"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="medalsTitle">🏅 Medals &amp; Achievements</h2>
+            <p class="muted" id="medalsSub">Unlock medals to earn permanent bonus points for your weekly score.</p>
+          </div>
+          <span id="medalsProgressBadge" class="badge-pill gold">0 / 12 Unlocked</span>
+        </div>
+        <div id="medalsGrid" class="medals-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 id="myDropsTitle">📜 My Submissions &amp; Cards</h2>
+          <span id="myDropsCountBadge" class="badge-pill">0 blasts</span>
+        </div>
+        <div id="mySubmissionsList" class="mod-list"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN CONTROL PANEL (MODERATION, AI & RUBRIC) -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card admin-banner-card">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div>
+            <h2 id="adminPanelTitle">🛡️ Admin Control Panel</h2>
+            <p class="muted" id="adminPanelSub">Moderate fake/unwanted entries, configure the local AI Judge, and customize scoring rubrics.</p>
+          </div>
+          <button type="button" id="adminLogoutBtn" class="btn-danger">🔒 Lock Admin</button>
+        </div>
+
+        <div class="admin-pw-row">
+          <input type="password" id="newAdminPwInput" placeholder="New admin password (min 4 chars)" />
+          <button type="button" id="changeAdminPwBtn" class="btn-secondary">Update Password</button>
+        </div>
+
+        <div class="admin-reset-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <button type="button" id="crownWeeklyBtn" class="btn-primary">👑 Crown This Week's Champion</button>
+          <button type="button" id="resetCompetitionBtn" class="btn-danger">🧹 Reset Competition (Wipe All Entries)</button>
+          <button type="button" id="restoreDemoBtn" class="btn-ghost">🌱 Restore Demo Data</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="adminVisitorsTitle">👀 Live Visitor Counter</h2>
+            <p class="muted" id="adminVisitorsSub">Tracks everyone who opens the app (even if they just lurk without posting).</p>
+          </div>
+          <button type="button" id="resetVisitorsBtn" class="btn-ghost" style="font-size:0.75rem;padding:6px 10px;">🧹 Reset</button>
+        </div>
+        <div id="adminVisitorStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:10px;"></div>
+        <div id="adminRecentVisits" class="mod-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="adminUsersTitle">👥 Registered Users</h2>
+            <p class="muted" id="adminUsersSub">Everyone who has created a profile, voted, or submitted an entry.</p>
+          </div>
+          <span id="adminUsersCountBadge" class="badge-pill">0 users</span>
+        </div>
+        <div id="adminUsersList" class="mod-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="modQueueTitle">🧹 Entry Moderation</h2>
+            <p class="muted" id="modQueueSub">Delete fake, spam, or unwanted submissions from the competition.</p>
+          </div>
+          <span id="modCountBadge" class="badge-pill">0 entries</span>
+        </div>
+        <div id="adminModList" class="mod-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>🤖 AI Judge — Real Audio Analysis (Free)</h2>
+          <button type="button" id="testOllamaBtn" class="btn-secondary" class="hidden">Test Ollama Connection</button>
+        </div>
+
+        <div id="ollamaStatus" class="status-banner hidden"></div>
+
+        <div class="form-grid two-col hidden">
+          <label class="field">
+            <span>AI Judging Mode</span>
+            <select id="aiModeSelect">
+              <option value="auto">Auto (Use Local Ollama if running, else Demo Judge)</option>
+              <option value="ollama">Ollama Local Vision Only</option>
+              <option value="demo">Demo AI Judge Only (Instant, no GPU needed)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Ollama Vision Model</span>
+            <input type="text" id="ollamaModelInput" placeholder="qwen2.5vl" />
+            <small class="muted">Recommended: <code>qwen2.5vl</code>, <code>gemma3</code>, or <code>llama3.2-vision</code></small>
+          </label>
+
+          <label class="field full-span">
+            <span>Ollama Server URL</span>
+            <input type="text" id="ollamaUrlInput" placeholder="http://localhost:11434" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>⚖️ Custom AI Scoring Rubric</h2>
+            <p class="muted">Edit categories and max points — the AI Judge uses this rubric directly on every upload.</p>
+          </div>
+          <span id="rubricTotalBadge" class="badge-pill">Total: 100 pts</span>
+        </div>
+
+        <div id="rubricEditorList" class="rubric-editor-list"></div>
+
+        <div class="rubric-actions">
+          <button type="button" id="addCategoryBtn" class="btn-secondary">+ Add Category</button>
+          <button type="button" id="resetRubricBtn" class="btn-ghost">Reset Defaults</button>
+          <button type="button" id="reevaluateAllBtn" class="btn-secondary">🔄 Re-Evaluate All Entries</button>
+          <button type="button" id="saveSettingsBtn" class="btn-primary">💾 Save AI & Rubric Settings</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PROFILE MODAL -->
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h3 style="margin:0;">Your Player Profile</h3>
+        <button type="button" id="logoutProfileBtn" class="btn-danger" style="padding:5px 10px;font-size:0.76rem;">🚪 Logout</button>
+      </div>
+      <label class="field">
+        <span>Username</span>
+        <input type="text" id="profileUsernameInput" maxlength="24" placeholder="e.g. SirBlastALot" />
+      </label>
+      <label class="field">
+        <span id="profilePinLabel">🔐 Account PIN / Password (Optional, locks your username)</span>
+        <input type="password" id="profilePinInput" maxlength="32" placeholder="4+ characters to protect your name" />
+        <small class="muted" id="profilePinHint">Set a PIN so nobody else can post or vote as you. Required if this username is already PIN-protected.</small>
+      </label>
+      <label class="field">
+        <span id="profileAgeLabel">Age (18+)</span>
+        <input type="number" id="profileAgeInput" min="18" max="120" placeholder="e.g. 32" />
+        <small class="muted" id="profileAgeHint">Just your age—no birthday needed. Places you in Rookie (18–24), Prime (25–39), Veteran (40–54), or Senior (55+).</small>
+      </label>
+      <div class="field">
+        <span>Pick Your Avatar</span>
+        <div class="emoji-picker" id="emojiPicker">
+          <button type="button" class="emoji-opt" data-emoji="🚽">🚽</button>
+          <button type="button" class="emoji-opt" data-emoji="👑">👑</button>
+          <button type="button" class="emoji-opt" data-emoji="💩">💩</button>
+          <button type="button" class="emoji-opt" data-emoji="🪠">🪠</button>
+          <button type="button" class="emoji-opt" data-emoji="🧻">🧻</button>
+          <button type="button" class="emoji-opt" data-emoji="💨">💨</button>
+          <button type="button" class="emoji-opt" data-emoji="🔥">🔥</button>
+          <button type="button" class="emoji-opt" data-emoji="💥">💥</button>
+          <button type="button" class="emoji-opt" data-emoji="🌮">🌮</button>
+          <button type="button" class="emoji-opt" data-emoji="🌯">🌯</button>
+          <button type="button" class="emoji-opt" data-emoji="🌶️">🌶️</button>
+          <button type="button" class="emoji-opt" data-emoji="🫘">🫘</button>
+          <button type="button" class="emoji-opt" data-emoji="☕">☕</button>
+          <button type="button" class="emoji-opt" data-emoji="🍺">🍺</button>
+          <button type="button" class="emoji-opt" data-emoji="🍕">🍕</button>
+          <button type="button" class="emoji-opt" data-emoji="🥦">🥦</button>
+          <button type="button" class="emoji-opt" data-emoji="😈">😈</button>
+          <button type="button" class="emoji-opt" data-emoji="🤡">🤡</button>
+          <button type="button" class="emoji-opt" data-emoji="🤠">🤠</button>
+          <button type="button" class="emoji-opt" data-emoji="👽">👽</button>
+          <button type="button" class="emoji-opt" data-emoji="🤖">🤖</button>
+          <button type="button" class="emoji-opt" data-emoji="👻">👻</button>
+          <button type="button" class="emoji-opt" data-emoji="💀">💀</button>
+          <button type="button" class="emoji-opt" data-emoji="🤯">🤯</button>
+          <button type="button" class="emoji-opt" data-emoji="🦍">🦍</button>
+          <button type="button" class="emoji-opt" data-emoji="🦖">🦖</button>
+          <button type="button" class="emoji-opt" data-emoji="🐉">🐉</button>
+          <button type="button" class="emoji-opt" data-emoji="🦈">🦈</button>
+          <button type="button" class="emoji-opt" data-emoji="🦝">🦝</button>
+          <button type="button" class="emoji-opt" data-emoji="🦨">🦨</button>
+          <button type="button" class="emoji-opt" data-emoji="🐸">🐸</button>
+          <button type="button" class="emoji-opt" data-emoji="🦄">🦄</button>
+          <button type="button" class="emoji-opt" data-emoji="🥷">🥷</button>
+          <button type="button" class="emoji-opt" data-emoji="🧙">🧙</button>
+          <button type="button" class="emoji-opt" data-emoji="🦸">🦸</button>
+          <button type="button" class="emoji-opt" data-emoji="🏴‍☠️">🏴‍☠️</button>
+          <button type="button" class="emoji-opt" data-emoji="🧛">🧛</button>
+          <button type="button" class="emoji-opt" data-emoji="🧟">🧟</button>
+          <button type="button" class="emoji-opt" data-emoji="👨‍🍳">👨‍🍳</button>
+          <button type="button" class="emoji-opt" data-emoji="👩‍🚀">👩‍🚀</button>
+          <button type="button" class="emoji-opt" data-emoji="🏆">🏆</button>
+          <button type="button" class="emoji-opt" data-emoji="🥇">🥇</button>
+          <button type="button" class="emoji-opt" data-emoji="💣">💣</button>
+          <button type="button" class="emoji-opt" data-emoji="☢️">☢️</button>
+          <button type="button" class="emoji-opt" data-emoji="🌋">🌋</button>
+          <button type="button" class="emoji-opt" data-emoji="⚡">⚡</button>
+          <button type="button" class="emoji-opt" data-emoji="🎺">🎺</button>
+          <button type="button" class="emoji-opt" data-emoji="🎸">🎸</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="closeProfileBtn" class="btn-ghost">Cancel</button>
+        <button type="button" id="saveProfileBtn" class="btn-primary">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 18+ WELCOME & RULES GATE MODAL -->
+  <div id="ageGateModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content" style="text-align:center;">
+      <img src="logo.webp" alt="The Royal Blast" style="width:76px;height:76px;border-radius:16px;margin:0 auto;border:2px solid var(--gold);" />
+      <h3 id="gateTitle">🔞 Welcome to The Royal Blast (18+)</h3>
+      <p class="muted" id="gateBody">This is a lighthearted 18+ comedy &amp; novelty competition app. By entering, you confirm you are at least 18 years old and agree to keep uploads playful, consensual, and respectful.</p>
+      <button type="button" id="acceptAgeGateBtn" class="btn-primary btn-lg">👑 I am 18+ — Enter the League</button>
+    </div>
+  </div>
+
+  <!-- FIRST-VISIT ENTRY: LANGUAGE, NICK, PASSWORD -->
+  <div id="leagueModeModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content" style="text-align:center;">
+      <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+        <button type="button" class="pill-btn league-lang-btn" data-set-lang="en" style="padding:5px 10px;font-size:0.76rem;">🇬🇧 English</button>
+        <button type="button" class="pill-btn league-lang-btn" data-set-lang="es" style="padding:5px 10px;font-size:0.76rem;">🇪🇸 Español</button>
+        <button type="button" class="pill-btn league-lang-btn" data-set-lang="ru" style="padding:5px 10px;font-size:0.76rem;">🇷🇺 Русский</button>
+        <button type="button" class="pill-btn league-lang-btn" data-set-lang="fr" style="padding:5px 10px;font-size:0.76rem;">🇫🇷 Français</button>
+        <button type="button" class="pill-btn league-lang-btn" data-set-lang="de" style="padding:5px 10px;font-size:0.76rem;">🇩🇪 Deutsch</button>
+        <button type="button" class="pill-btn league-lang-btn" data-set-lang="pt" style="padding:5px 10px;font-size:0.76rem;">🇵🇹 Português</button>
+        <button type="button" class="pill-btn league-lang-btn" data-set-lang="it" style="padding:5px 10px;font-size:0.76rem;">🇮🇹 Italiano</button>
+      </div>
+      <img src="logo.webp" alt="The Royal Blast" style="width:68px;height:68px;border-radius:16px;margin:0 auto;border:2px solid var(--gold);" />
+      <h3 id="leagueModalTitle">👑 Welcome to The Royal Blast</h3>
+      <p class="muted" id="leagueModalSub">First choose your language, then your nickname and password. Next time you open the app you will go straight to the microphone to record your fart instantly — or press Enter Game to see the championship.</p>
+      <div class="entry-fields" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;width:100%;text-align:left;">
+        <label class="field" style="gap:4px;">
+          <span id="leagueNickLabel" style="font-size:0.75rem;">Nickname (Anonymous)</span>
+          <input type="text" id="leagueNickInput" maxlength="24" placeholder="e.g. SirBlastALot" style="padding:8px 10px;font-size:0.86rem;" />
+        </label>
+        <label class="field" style="gap:4px;">
+          <span id="leaguePinLabel" style="font-size:0.75rem;">Password / PIN</span>
+          <input type="password" id="leaguePinInput" maxlength="32" placeholder="4+ characters" style="padding:8px 10px;font-size:0.86rem;" />
+        </label>
+        <label class="field" style="gap:4px;">
+          <span id="leagueAgeLabel" style="font-size:0.75rem;">Age (18+)</span>
+          <input type="number" id="leagueAgeInput" min="18" max="120" placeholder="18+" style="padding:8px 10px;font-size:0.86rem;" />
+        </label>
+      </div>
+      <div class="league-choice-grid">
+        <button type="button" id="chooseFartsOnlyBtn" class="league-choice-btn wind">
+          <div class="league-choice-icon">💨</div>
+          <strong id="leagueFartsTitle">🎙️ Enter — Straight to the Mic</strong>
+          <small id="leagueFartsDesc">Audio farts, AI judge, Dr. Flush &amp; Blast-Off battles!</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="adminModal" class="modal hidden">
+    <div class="modal-backdrop" id="adminModalBackdrop"></div>
+    <div class="modal-content">
+      <h3>🔐 Admin Control Panel</h3>
+      <p class="muted">Enter the admin password to unlock entry moderation and AI/Rubric controls. <br><small>(Default local password: <code>royal123</code>)</small></p>
+      <label class="field">
+        <span>Admin Password</span>
+        <input type="password" id="adminPasswordInput" placeholder="Enter password..." />
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="closeAdminModalBtn" class="btn-ghost">Cancel</button>
+        <button type="button" id="adminLoginBtn" class="btn-primary">Unlock Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRADING CARD MODAL -->
+  <div id="cardModal" class="modal hidden">
+    <div class="modal-backdrop" id="cardModalBackdrop"></div>
+    <div class="modal-content" style="align-items:center;width:min(460px,95vw);">
+      <h3 id="cardModalTitle">🃏 Royal Trading Card</h3>
+      <canvas id="tradingCardCanvas" style="width:100%;max-width:340px;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,0.6);"></canvas>
+      <div class="card-wa-actions">
+        <button type="button" id="waChallengeCardBtn" class="btn-wa-challenge">⚔️ Challenge on WhatsApp</button>
+        <button type="button" id="waShareCardBtn" class="btn-wa-share">💬 Share Card</button>
+      </div>
+      <div class="modal-actions" style="width:100%;flex-wrap:wrap;">
+        <button type="button" id="closeCardBtn" class="btn-ghost">Close</button>
+        <button type="button" id="copyCardBtn" class="btn-secondary">📋 Copy Card</button>
+        <button type="button" id="downloadCardBtn" class="btn-primary">💾 Download PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="static/comedy_bank.js?v=2026.12.21.6"></script>
+  <script src="static/supabase_config.js?v=2026.12.21.6"></script>
+  <script src="static/supabase_backend.js?v=2026.12.21.6"></script>
+  <script src="static/i18n.js?v=2026.12.21.6"></script>
+  <script src="static/extras.js?v=2026.12.21.6"></script>
+  <script src="static/app.js?v=2026.12.21.6"></script>
+  <script>
+    // Auto-update checker for iPhone / Android Home Screen PWAs
+    (function checkForAppUpdate() {
+      const CURRENT = "2026.12.21.6";
+      async function poll() {
+        try {
+          const res = await fetch("static/version.json?t=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.v && data.v !== CURRENT) {
+            const url = new URL(window.location.href);
+            url.searchParams.set("v", data.v);
+            window.location.replace(url.toString());
+          }
+        } catch (e) {}
+      }
+      poll();
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") poll();
+      });
+    })();
+  </script>
+</body>
+</html>

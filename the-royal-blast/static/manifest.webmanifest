@@ -1,0 +1,17 @@
+{
+  "name": "The Royal Blast — Competitive League",
+  "short_name": "Royal Blast",
+  "start_url": "../",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "../logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}
