@@ -67,7 +67,7 @@ function trBonusChip(label) {
       .replace("Midnight Drop", "Entrega de Medianoche")
       .replace("Secret Company Bonus", "Bono Secreto de Oficina")
       .replace("Company Time", "Horario Laboral")
-      .replace("Live Mic", "Micrófono en Vivo")
+      .replace("Live Mic", "Micrófono en Directo")
       .replace("Secret Location Bonus", "Bono Secreto de Lugar")
       .replace("Senior Wisdom", "Sabiduría Senior")
       .replace("Out in the Wild", "En la Naturaleza")
@@ -1732,6 +1732,19 @@ $$("#rubricDivisionBar .div-pill").forEach((btn) => {
 });
 
 // Audio helpers: Live Mic Recording + File Upload + Synthesized Test Toot
+// The big logo under the record buttons only shows in the initial state;
+// it hides while the submit form or the verdict is expanded.
+function syncRecordLogo() {
+  const logo = $("#recordLogoWrap");
+  if (!logo) return;
+  const details = $("#submitDetails");
+  const verdict = $("#judgmentResult");
+  const expanded =
+    (details && !details.classList.contains("hidden")) ||
+    (verdict && !verdict.classList.contains("hidden"));
+  logo.classList.toggle("hidden", !!expanded);
+}
+
 function setAudioPreview(dataUrl, recordedLive = false, durationSec = 1.5) {
   state.audioDataUrl = dataUrl;
   state.audioRecordedLive = recordedLive;
@@ -1742,7 +1755,10 @@ function setAudioPreview(dataUrl, recordedLive = false, durationSec = 1.5) {
   const details = $("#submitDetails");
   if (details && details.classList.contains("hidden")) {
     details.classList.remove("hidden");
+    syncRecordLogo();
     details.scrollIntoView({ block: "start", behavior: "smooth" });
+  } else {
+    syncRecordLogo();
   }
 }
 
@@ -1801,6 +1817,7 @@ function cancelSubmitDraft() {
     verdict.classList.add("hidden");
     verdict.innerHTML = "";
   }
+  syncRecordLogo();
   const recordBtn = $("#recordBtn");
   if (recordBtn && recordBtn.scrollIntoView) {
     recordBtn.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -2018,6 +2035,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
     if ($("#dropzone")) $("#dropzone").classList.remove("has-preview");
     $("#audioPreview").classList.add("hidden");
     if ($("#submitDetails")) $("#submitDetails").classList.add("hidden");
+    syncRecordLogo();
     state.selectedFuel.clear();
     $$("#fuelDropdownMenu input[type='checkbox']").forEach((cb) => (cb.checked = false));
     $("#fuelDropdownMenu").classList.add("hidden");

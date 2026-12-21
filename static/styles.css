@@ -2252,6 +2252,35 @@ input:focus, textarea:focus, select:focus {
 }
 #submitDetails { margin-top: 22px; }
 
+/* Logo filling the empty space below the record buttons (initial state only;
+   JS hides it when the submit form or verdict expands) */
+.record-logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 30px auto 4px;
+  pointer-events: none;
+}
+.record-logo-wrap.hidden { display: none; }
+.record-logo {
+  width: min(46vw, 220px);
+  height: auto;
+  border-radius: 28px;
+  filter: drop-shadow(0 10px 28px rgba(245, 158, 11, 0.28));
+  opacity: 0.97;
+}
+@media (min-width: 769px) {
+  .record-logo { width: 200px; }
+  .record-logo-wrap { margin-top: 34px; }
+}
+/* Short screens: shrink, then hide, so the buttons always stay first */
+@media (max-height: 720px) {
+  .record-logo { width: min(32vw, 140px); }
+  .record-logo-wrap { margin-top: 18px; }
+}
+@media (max-height: 560px) {
+  .record-logo-wrap { display: none; }
+}
+
 /* Blast-Off Arena: after voting, buttons disappear and the winner is highlighted */
 .battle-card.battle-winner {
   border-color: var(--gold, #f59e0b);
