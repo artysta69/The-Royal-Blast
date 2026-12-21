@@ -260,9 +260,9 @@ function applyStaticTranslations() {
   if (rDivs[1]) rDivs[1].textContent = t("windRubric");
 
   if (!mediaRecorder || mediaRecorder.state !== "recording") {
-    $("#recordBtn").textContent = t("recordStart");
+    setRecordBtnLabel(t("recordStart"));
   }
-  $("#chooseAudioBtn").textContent = t("uploadAudioBtn");
+  if ($("#feedUploadBtn")) $("#feedUploadBtn").textContent = t("uploadAudioBtn");
   if ($("#audioHint")) $("#audioHint").textContent = t("audioHint");
 
   const ageBtns = $$("#lbAgeBar .div-pill");
@@ -1734,15 +1734,28 @@ $$("#rubricDivisionBar .div-pill").forEach((btn) => {
 // Audio helpers: Live Mic Recording + File Upload + Synthesized Test Toot
 // The big logo under the record buttons only shows in the initial state;
 // it hides while the submit form or the verdict is expanded.
+function setRecordBtnLabel(text) {
+  // Circle button: icon on its own line, label under it (strip emoji from i18n string)
+  const label = $("#recordBtnLabel");
+  const icon = $("#recordBtnIcon");
+  const clean = String(text || "").replace(/^[^\p{L}\p{N}]+/u, "");
+  if (label) label.textContent = clean;
+  else if ($("#recordBtn")) $("#recordBtn").textContent = text;
+  if (icon) icon.textContent = /stop|detener|arrêter|stoppen|parar|ferma|остановить/i.test(clean) ? "⏹" : "🎙️";
+  const btn = $("#recordBtn");
+  if (btn) btn.setAttribute("aria-label", clean);
+}
+
 function syncRecordLogo() {
   const logo = $("#recordLogoWrap");
-  if (!logo) return;
   const details = $("#submitDetails");
   const verdict = $("#judgmentResult");
   const expanded =
     (details && !details.classList.contains("hidden")) ||
     (verdict && !verdict.classList.contains("hidden"));
-  logo.classList.toggle("hidden", !!expanded);
+  if (logo) logo.classList.toggle("hidden", !!expanded);
+  const screen = $("#fartUploadBox");
+  if (screen) screen.classList.toggle("form-expanded", !!expanded);
 }
 
 function setAudioPreview(dataUrl, recordedLive = false, durationSec = 1.5) {
@@ -1818,9 +1831,9 @@ function cancelSubmitDraft() {
     verdict.innerHTML = "";
   }
   syncRecordLogo();
-  const recordBtn = $("#recordBtn");
-  if (recordBtn && recordBtn.scrollIntoView) {
-    recordBtn.scrollIntoView({ block: "center", behavior: "smooth" });
+  const screen = $("#fartUploadBox");
+  if (screen && screen.scrollIntoView) {
+    screen.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 }
 
@@ -1838,7 +1851,7 @@ function handleAudioFile(file) {
   reader.readAsDataURL(file);
 }
 
-$("#chooseAudioBtn").addEventListener("click", () => $("#audioInput").click());
+if ($("#feedUploadBtn")) $("#feedUploadBtn").addEventListener("click", () => { switchToTab("upload"); $("#audioInput").click(); });
 $("#audioInput").addEventListener("change", (e) => handleAudioFile(e.target.files[0]));
 
 $("#recordBtn").addEventListener("click", async () => {
@@ -1860,7 +1873,7 @@ $("#recordBtn").addEventListener("click", async () => {
       stream.getTracks().forEach((tr) => tr.stop());
       const elapsed = Math.max(0.5, (Date.now() - recordStartTime) / 1000);
       $("#recordBtn").classList.remove("recording");
-      $("#recordBtn").textContent = t("recordStart");
+      setRecordBtnLabel(t("recordStart"));
       $("#recordTimer").classList.add("hidden");
 
       if (discardNextRecording) {
@@ -1882,7 +1895,7 @@ $("#recordBtn").addEventListener("click", async () => {
     recordStartTime = Date.now();
     mediaRecorder.start();
     $("#recordBtn").classList.add("recording");
-    $("#recordBtn").textContent = t("recordStop");
+    setRecordBtnLabel(t("recordStop"));
     $("#recordTimer").classList.remove("hidden");
     $("#recordTimer").textContent = "🔴 REC 00:00";
     recordInterval = setInterval(() => {
@@ -2932,8 +2945,7 @@ function hasExistingProfile() {
 }
 function landOnRecord() {
   switchToTab("upload");
-  const rb = $("#recordBtn");
-  if (rb) rb.scrollIntoView({ block: "center", behavior: "instant" });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 applyLeagueMode("fart", false);
 landOnRecord(); // deterministic default on every open, before any modal logic

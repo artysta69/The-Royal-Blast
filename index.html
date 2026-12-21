@@ -24,11 +24,11 @@
   <meta name="twitter:title" content="👑 The Royal Blast — Competitive League" />
   <meta name="twitter:description" content="The Greatest Competition Game of the Century!" />
   <meta name="twitter:image" content="logo.webp" />
-  <link rel="manifest" href="static/manifest.webmanifest?v=2026.12.21.11" />
+  <link rel="manifest" href="static/manifest.webmanifest?v=2026.12.21.12" />
   <link rel="icon" type="image/webp" href="logo.webp" />
   <link rel="apple-touch-icon" sizes="180x180" href="static/apple-touch-icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="stylesheet" href="static/styles.css?v=2026.12.21.11" />
+  <link rel="stylesheet" href="static/styles.css?v=2026.12.21.12" />
 </head>
 <body>
   <header class="topbar">
@@ -90,6 +90,10 @@
         </div>
       </div>
 
+      <div class="feed-upload-row">
+        <button type="button" id="feedUploadBtn" class="btn-feed-upload">📁 Upload Audio File</button>
+      </div>
+
       <div class="section-header">
         <h2>Latest Blasts</h2>
         <div class="sort-group">
@@ -106,13 +110,19 @@
       <div class="card upload-card">
         <form id="uploadForm" novalidate>
 
-          <!-- RECORD SCREEN: three equal big buttons (Gene's approved mockup) -->
-          <div id="fartUploadBox">
+          <!-- RECORD SCREEN: logo on top, big red circle to record, green Enter Game.
+               Upload lives inside the game (Feed), not here (Gene's approved mockup) -->
+          <div id="fartUploadBox" class="record-screen">
+            <div id="recordLogoWrap" class="record-logo-wrap">
+              <img src="logo.webp" alt="The Royal Blast" class="record-logo" />
+            </div>
             <div class="record-actions" id="audioDropzone">
               <input type="file" id="audioInput" accept="audio/*" hidden />
-              <button type="button" id="recordBtn" class="btn-big-action btn-big-record">🎙️ Record Live Fart</button>
+              <button type="button" id="recordBtn" class="btn-record-circle">
+                <span class="record-circle-icon" id="recordBtnIcon" aria-hidden="true">🎙️</span>
+                <span class="record-circle-label" id="recordBtnLabel">Record Live Fart</span>
+              </button>
               <span id="recordTimer" class="record-timer hidden">🔴 REC 00:00</span>
-              <button type="button" id="chooseAudioBtn" class="btn-big-action btn-big-upload">📁 Upload Audio File</button>
               <button type="button" id="enterGameBtn" class="btn-big-action btn-big-enter">🏆 Enter Game</button>
               <audio id="audioPreview" class="audio-preview hidden" controls></audio>
             </div>
@@ -227,10 +237,6 @@
         <div id="judgmentResult" class="judgment-result hidden"></div>
       </div>
 
-      <!-- Logo fills the empty space below the record buttons (initial state only) -->
-      <div id="recordLogoWrap" class="record-logo-wrap">
-        <img src="logo.webp" alt="The Royal Blast" class="record-logo" />
-      </div>
     </section>
 
     <!-- BATTLE ARENA TAB -->
@@ -596,16 +602,16 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="static/comedy_bank.js?v=2026.12.21.11"></script>
-  <script src="static/supabase_config.js?v=2026.12.21.11"></script>
-  <script src="static/supabase_backend.js?v=2026.12.21.11"></script>
-  <script src="static/i18n.js?v=2026.12.21.11"></script>
-  <script src="static/extras.js?v=2026.12.21.11"></script>
-  <script src="static/app.js?v=2026.12.21.11"></script>
+  <script src="static/comedy_bank.js?v=2026.12.21.12"></script>
+  <script src="static/supabase_config.js?v=2026.12.21.12"></script>
+  <script src="static/supabase_backend.js?v=2026.12.21.12"></script>
+  <script src="static/i18n.js?v=2026.12.21.12"></script>
+  <script src="static/extras.js?v=2026.12.21.12"></script>
+  <script src="static/app.js?v=2026.12.21.12"></script>
   <script>
     // Always-fresh updates for Android / iPhone Home Screen installs.
     (function () {
-      const CURRENT = "2026.12.21.11";
+      const CURRENT = "2026.12.21.12";
       let reloading = false;
 
       function reloadOnce(key) {

@@ -2202,13 +2202,76 @@ input:focus, textarea:focus, select:focus {
   }
 }
 
-/* RECORD SCREEN — three equal big pill buttons (shared class: same width/height/font) */
+/* RECORD SCREEN — logo on top, big red circle to record, green Enter Game.
+   Flex column distributes logo / circle / enter evenly to fill the screen. */
+.record-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 14px;
+  min-height: calc(100dvh - 248px);
+  padding: 6px 0 10px;
+  box-sizing: border-box;
+}
+.record-logo-wrap {
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.record-logo-wrap.hidden { display: none; }
+.record-logo {
+  width: min(52vw, 240px);
+  max-height: 30dvh;
+  height: auto;
+  object-fit: contain;
+  border-radius: 28px;
+  filter: drop-shadow(0 10px 28px rgba(245, 158, 11, 0.28));
+  opacity: 0.97;
+}
 .record-actions {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 28px 18px 12px;
+  justify-content: space-evenly;
+  gap: 18px;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.btn-record-circle {
+  width: min(68vw, 300px);
+  max-width: 300px;
+  aspect-ratio: 1 / 1;
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f87171, #ef4444 55%, #dc2626);
+  color: #fff;
+  box-shadow: 0 10px 34px rgba(239, 68, 68, 0.45), inset 0 -8px 18px rgba(0,0,0,0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s, width 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-record-circle:hover { filter: brightness(1.08); }
+.btn-record-circle:active { transform: scale(0.97); }
+.btn-record-circle.recording { animation: pulseRec 1.1s infinite; }
+.record-circle-icon { font-size: 3.4rem; line-height: 1; }
+.record-circle-label {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  max-width: 85%;
+  overflow-wrap: break-word;
 }
 .btn-big-action {
   width: min(560px, 100%);
@@ -2230,55 +2293,58 @@ input:focus, textarea:focus, select:focus {
   transition: 0.15s;
 }
 .btn-big-action:hover { filter: brightness(1.1); }
-.btn-big-record {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
+.btn-big-enter {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
   color: #fff;
-  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
+  box-shadow: 0 4px 16px rgba(34, 197, 94, 0.4);
 }
-.btn-big-record.recording { animation: pulseRec 1.1s infinite; }
-.btn-big-upload {
+/* Upload now lives inside the game: Feed screen */
+.feed-upload-row { display: flex; justify-content: center; margin: 0 0 18px; }
+.btn-feed-upload {
+  width: min(560px, 100%);
+  height: 60px;
+  border: none;
+  border-radius: 999px;
   background: linear-gradient(135deg, #3b82f6, #7c3aed);
   color: #fff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
   box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+  transition: 0.15s;
 }
-.btn-big-enter {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
-  color: #422006;
-  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
-}
-@media (max-width: 640px) {
-  .btn-big-action { height: 64px; min-height: 64px; font-size: 1.1rem; }
-  .record-actions { padding: 20px 6px 8px; }
-}
+.btn-feed-upload:hover { filter: brightness(1.1); }
 #submitDetails { margin-top: 22px; }
 
-/* Logo filling the empty space below the record buttons (initial state only;
-   JS hides it when the submit form or verdict expands) */
-.record-logo-wrap {
-  display: flex;
-  justify-content: center;
-  margin: 30px auto 4px;
-  pointer-events: none;
+/* Form expanded: logo hides, circle shrinks, screen stops filling height */
+.record-screen.form-expanded {
+  min-height: 0;
+  justify-content: flex-start;
 }
-.record-logo-wrap.hidden { display: none; }
-.record-logo {
-  width: min(46vw, 220px);
-  height: auto;
-  border-radius: 28px;
-  filter: drop-shadow(0 10px 28px rgba(245, 158, 11, 0.28));
-  opacity: 0.97;
+.record-screen.form-expanded .btn-record-circle { width: 150px; padding: 14px; }
+.record-screen.form-expanded .record-circle-icon { font-size: 1.9rem; }
+.record-screen.form-expanded .record-circle-label { font-size: 0.92rem; }
+.record-screen.form-expanded .btn-big-enter { height: 56px; min-height: 56px; }
+
+@media (max-width: 768px) {
+  /* Between mobile top bar and fixed bottom tab bar */
+  .record-screen { min-height: calc(100dvh - 196px); }
+  .btn-big-action { height: 64px; min-height: 64px; font-size: 1.1rem; }
 }
-@media (min-width: 769px) {
-  .record-logo { width: 200px; }
-  .record-logo-wrap { margin-top: 34px; }
+/* Short screens: shrink logo + circle gracefully, everything stays visible */
+@media (max-height: 740px) {
+  .record-logo { width: min(38vw, 160px); max-height: 22dvh; }
+  .btn-record-circle { width: min(52vw, 220px); }
+  .record-circle-icon { font-size: 2.6rem; }
+  .record-circle-label { font-size: 1.1rem; }
+  .record-actions { gap: 12px; }
 }
-/* Short screens: shrink, then hide, so the buttons always stay first */
-@media (max-height: 720px) {
-  .record-logo { width: min(32vw, 140px); }
-  .record-logo-wrap { margin-top: 18px; }
-}
-@media (max-height: 560px) {
-  .record-logo-wrap { display: none; }
+@media (max-height: 600px) {
+  .record-logo { width: min(28vw, 110px); max-height: 16dvh; }
+  .btn-record-circle { width: min(42vw, 170px); padding: 14px; }
+  .record-circle-icon { font-size: 2rem; }
+  .record-circle-label { font-size: 0.95rem; }
+  .btn-big-action { height: 54px; min-height: 54px; }
 }
 
 /* Blast-Off Arena: after voting, buttons disappear and the winner is highlighted */
@@ -2327,8 +2393,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 @media (max-width: 640px) {
-  /* Three big buttons stay exactly equal; smaller padding/font so the longest
-     labels (PT "Enviar Arquivo de Áudio", ES, RU) fit on one line at 360px */
+  /* Enter Game pill: smaller padding/font so long labels fit at 360px */
   .btn-big-action {
     padding: 0 10px;
     font-size: 1.02rem;
