@@ -93,47 +93,8 @@ function trBonusChip(label) {
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-// Opening fart: browsers block autoplay with sound, so it plays once on the
-// first interaction after the app opens (never repeatedly, never on the
-// record circle so it can't get recorded into the player's own fart, and
-// never when the 🔊 SFX toggle is off). Any failure is silent.
-(function setupOpeningFart() {
-  let played = false;
-  let audio = null;
-  try {
-    audio = new Audio("static/fart-opening.mp3?v=2026.12.21.13");
-    audio.preload = "auto";
-    audio.volume = 0.8;
-    audio.load();
-  } catch (e) { audio = null; }
-  if (!audio) return;
-  function onFirstInteraction(e) {
-    const target = e && e.target;
-    // Let the record circle and the SFX toggle do their own thing first;
-    // the opening fart then plays on the next interaction instead.
-    if (target && target.closest && target.closest("#recordBtn, #sfxToggleBtn")) return;
-    cleanup();
-    if (played) return;
-    played = true;
-    try {
-      const sfxOn = window.RoyalExtras && window.RoyalExtras.isSfxEnabled
-        ? window.RoyalExtras.isSfxEnabled()
-        : localStorage.getItem("tr_sfx") !== "off";
-      if (!sfxOn) return;
-      audio.currentTime = 0;
-      const p = audio.play();
-      if (p && p.catch) p.catch(() => {});
-    } catch (err) {}
-  }
-  function cleanup() {
-    document.removeEventListener("pointerdown", onFirstInteraction, true);
-    document.removeEventListener("touchstart", onFirstInteraction, true);
-    document.removeEventListener("keydown", onFirstInteraction, true);
-  }
-  document.addEventListener("pointerdown", onFirstInteraction, true);
-  document.addEventListener("touchstart", onFirstInteraction, true);
-  document.addEventListener("keydown", onFirstInteraction, true);
-})();
+// No opening sound (Gene, 2026-12-22): recording fast is the whole point,
+// a fart on first tap wastes the moment. Time is of the essence.
 
 function showToast(msg, ms = 3200) {
   const el = $("#toast");
