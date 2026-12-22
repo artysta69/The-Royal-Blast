@@ -3669,4 +3669,65 @@ const pinLabels={en:"Password / PIN",es:"Clave / PIN",fr:"Mot de passe / PIN",de
 const apply=()=>{if($("#enterGameBtn"))$("#enterGameBtn").textContent=labels[state.lang]||labels.en;if($("#leaguePinLabel"))$("#leaguePinLabel").textContent=pinLabels[state.lang]||pinLabels.en;};
 apply(); $$(".league-lang-btn").forEach(b=>b.addEventListener("click",()=>setTimeout(apply,0)));
 if($("#langSelect"))$("#langSelect").addEventListener("change",()=>setTimeout(apply,0));})();
+
+// Phone back button (Gene, 2026-12-22): one press must not close the app.
+// A sentinel history entry absorbs the press: back closes an open popup,
+// or returns to the Record screen from any other tab. On the Record screen
+// the first press only warns; a second press within 2.5s is left to the
+// phone, so the app can still be closed on purpose. If no second press
+// comes, the sentinel is restored.
+(function rbBackGuard() {
+  const labels = {
+    en: "Press back again to close the app",
+    es: "Pulsa atrás otra vez para cerrar la app",
+    fr: "Appuyez encore sur retour pour fermer l'app",
+    de: "Nochmal Zurück drücken, um die App zu schließen",
+    pt: "Toca outra vez em voltar para fechar a app",
+    it: "Premi di nuovo Indietro per chiudere l'app",
+    ru: "Нажмите «Назад» ещё раз, чтобы закрыть приложение",
+  };
+  let restoreTimer = null;
+  function arm() {
+    try {
+      if (!history.state || !history.state.rbBackGuard) {
+        history.pushState({ rbBackGuard: true }, "");
+      }
+    } catch (e) {}
+  }
+  arm();
+  window.addEventListener("popstate", () => {
+    // Recording right now: stay put, never lose the take to a stray press.
+    if (typeof mediaRecorder !== "undefined" && mediaRecorder && mediaRecorder.state === "recording") {
+      arm();
+      return;
+    }
+    // Close the topmost popup (first-run age/profile windows stay: they
+    // are required, so back there falls through to the warning below).
+    const closable = ["#medicalReportModal", "#cardModal", "#profileModal", "#adminModal"];
+    for (const sel of closable) {
+      const el = $(sel);
+      if (el && !el.classList.contains("hidden")) {
+        el.classList.add("hidden");
+        arm();
+        return;
+      }
+    }
+    const firstRunOpen = ["#ageGateModal", "#leagueModeModal"].some((sel) => {
+      const el = $(sel);
+      return el && !el.classList.contains("hidden");
+    });
+    const activeTab = document.querySelector(".tab.active");
+    if (!firstRunOpen && activeTab && activeTab.dataset.tab !== "upload") {
+      landOnRecord();
+      arm();
+      return;
+    }
+    // Already on the Record screen: warn once, leave the sentinel off so
+    // a quick second press really closes; restore it after 2.5s.
+    showToast(labels[state.lang] || labels.en, 2500);
+    if (restoreTimer) clearTimeout(restoreTimer);
+    restoreTimer = setTimeout(arm, 2500);
+  });
+})();
+
 fetchState();
