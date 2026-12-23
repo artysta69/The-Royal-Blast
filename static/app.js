@@ -295,6 +295,7 @@ function applyStaticTranslations() {
   if ($("#openLeagueSwitchBtn")) $("#openLeagueSwitchBtn").textContent = t("switchLeagueBtn");
   if ($("#leagueModalTitle")) $("#leagueModalTitle").textContent = t("leagueModalTitle");
   if ($("#leagueModalSub")) $("#leagueModalSub").textContent = t("leagueModalSub");
+  if ($("#micHint")) { $("#micHint").textContent = t("micHint"); if (localStorage.getItem("rb_mic_ok")) $("#micHint").style.display = "none"; }
   if ($("#leagueNickLabel")) $("#leagueNickLabel").textContent = t("leagueNickLabel");
   if ($("#leagueAgeLabel")) $("#leagueAgeLabel").textContent = t("leagueAgeLabel");
   if ($("#leagueFartsTitle")) $("#leagueFartsTitle").textContent = t("leagueFartsTitle");
@@ -2250,6 +2251,8 @@ $("#recordBtn").addEventListener("click", async () => {
   }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    localStorage.setItem("rb_mic_ok", "1");
+    if ($("#micHint")) $("#micHint").style.display = "none";
     recordChunks = [];
     const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
     mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
