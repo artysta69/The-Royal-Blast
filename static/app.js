@@ -295,6 +295,10 @@ function applyStaticTranslations() {
   if ($("#openLeagueSwitchBtn")) $("#openLeagueSwitchBtn").textContent = t("switchLeagueBtn");
   if ($("#leagueModalTitle")) $("#leagueModalTitle").textContent = t("leagueModalTitle");
   if ($("#leagueModalSub")) $("#leagueModalSub").textContent = t("leagueModalSub");
+  if ($("#installTipTitle")) $("#installTipTitle").textContent = t("installTipTitle");
+  if ($("#installTipBody")) $("#installTipBody").innerHTML = t("installTipBody");
+  if ($("#installTip") && (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone)) $("#installTip").style.display = "none";
+  if ($("#installAppBtn")) $("#installAppBtn").textContent = t("installAppBtn");
   if ($("#micHint")) { $("#micHint").textContent = t("micHint"); if (localStorage.getItem("rb_mic_ok")) $("#micHint").style.display = "none"; }
   if ($("#leagueNickLabel")) $("#leagueNickLabel").textContent = t("leagueNickLabel");
   if ($("#leagueAgeLabel")) $("#leagueAgeLabel").textContent = t("leagueAgeLabel");
@@ -3734,3 +3738,24 @@ if($("#langSelect"))$("#langSelect").addEventListener("change",()=>setTimeout(ap
 })();
 
 fetchState();
+
+// One-tap install (Android/Chrome): show the button only when the browser offers it.
+let rbInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  rbInstallPrompt = e;
+  const btn = document.querySelector("#installAppBtn");
+  if (btn) btn.style.display = "block";
+});
+document.addEventListener("click", async (e) => {
+  if (e.target && e.target.id === "installAppBtn" && rbInstallPrompt) {
+    rbInstallPrompt.prompt();
+    try { await rbInstallPrompt.userChoice; } catch (_) {}
+    rbInstallPrompt = null;
+    e.target.style.display = "none";
+  }
+});
+window.addEventListener("appinstalled", () => {
+  const tip = document.querySelector("#installTip");
+  if (tip) tip.style.display = "none";
+});
