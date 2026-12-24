@@ -2902,12 +2902,15 @@ window.translateSavedText = function (text, lang) {
     const judgeMap = { "Chef Ramsay": "ramsay", "Karen": "karen", "Attenborough": "attenborough", "Sports Desk": "sports", "Art Critic": "art_critic", "Grandma": "grandma", "Sheriff Cowboy": "cowboy", "Alien Lab": "alien", "Capt. Blastbeard": "pirate", "Detective Noir": "noir" };
     const name = Object.keys(judgeMap).find((n) => prefix.includes(n));
     if (name) {
+      const targetPool = (window.PERSONA_FART_LINES[lang === "es" ? "es" : "en"] || {})[judgeMap[name]] || [];
       for (const srcLang of ["en", "es"]) {
-        const idx = (window.GENERIC_FART_LINES[srcLang] || []).indexOf(body);
-        if (idx !== -1) {
-          const pool = (window.PERSONA_FART_LINES[lang === "es" ? "es" : "en"] || {})[judgeMap[name]] || [];
-          if (pool.length) return prefix + pool[idx % pool.length];
-        }
+        // Generic old line -> that judge's line in the browsing language
+        let idx = (window.GENERIC_FART_LINES[srcLang] || []).indexOf(body);
+        if (idx !== -1 && targetPool.length) return prefix + targetPool[idx % targetPool.length];
+        // Persona line stored in the other language -> same line, translated
+        const srcPool = (window.PERSONA_FART_LINES[srcLang] || {})[judgeMap[name]] || [];
+        idx = srcPool.indexOf(body);
+        if (idx !== -1 && targetPool.length) return prefix + targetPool[idx % targetPool.length];
       }
     }
   }
