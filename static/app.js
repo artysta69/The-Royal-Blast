@@ -480,7 +480,7 @@ function renderHero() {
             ${isFart ? "" : `<span class="badge-pill">${t("bristolWord")} ${potd.ai_bristol_type}</span>`}
             <button type="button" class="card-export-btn" style="padding:4px 10px;font-size:0.76rem;" data-card-id="${potd.id}">${t("exportCard")}</button>
           </div>
-          <p style="font-size:0.84rem;color:#cbd5e1;">"${escapeHtml(trSaved(potd.ai_commentary))}"</p>
+          <p style="font-size:0.84rem;color:#cbd5e1;">${escapeHtml(trSaved(potd.ai_commentary))}</p>
           ${
             window.RoyalExtras && window.RoyalExtras.getPressQuotes
               ? `<div class="potd-press-list">
@@ -2414,7 +2414,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
         <h3>${t("verdictPrefix")} ${sub.total_points} ${t("totalPointsWord")}</h3>
         <span class="award-pill">🏅 ${escapeHtml(sub.ai_title_award)}</span>
       </div>
-      <p style="margin-bottom:10px;">"${escapeHtml(sub.ai_commentary)}"</p>
+      <p style="margin-bottom:10px;">${escapeHtml(sub.ai_commentary)}</p>
       <div class="score-bars" style="margin-bottom:12px;">
         ${renderScoreBars(sub.ai_scores, activeRubric)}
       </div>
@@ -3169,7 +3169,7 @@ async function loadBattleMatchup(excludeCurrent = false) {
             <span class="badge-pill">⚔️ ELO ${sub.elo_rating || 1200}</span>
           </div>
           <h3>${escapeHtml(trSaved(sub.title))}</h3>
-          <p class="muted">"${escapeHtml(trSaved(sub.ai_commentary))}"</p>
+          <p class="muted">${escapeHtml(trSaved(sub.ai_commentary))}</p>
           <div class="bonus-chips">
             <span class="bonus-chip">⭐ ${sub.total_points} ${t("pts")}</span>
             <span class="bonus-chip">🏆 ${sub.battle_wins || 0}W - ${sub.battle_losses || 0}L</span>

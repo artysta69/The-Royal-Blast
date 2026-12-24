@@ -258,6 +258,174 @@
     },
   };
 
+  // Fart-division lines per judge — every judge sounds like themselves.
+  const PERSONA_FART_LINES = {
+    en: {
+      ramsay: [
+        "WHAT WAS THAT?! I've heard better seasoning come out of a dead oven! ...Actually, that bass. That sustain. Bloody hell, respect.",
+        "IT'S RAW! Raw power, raw volume, zero control — and somehow it works. Don't let it go to your head!",
+        "Wake up! You call that a toot?! That was a full service in a Michelin kitchen. Crisp. Loud. Terrifying.",
+        "My gran could fart better than that — no, she couldn't. Nobody could. That was championship gas, you donkey!",
+        "WHERE'S THE CONTROL?! It started like a foghorn and ended like a fire alarm. I hated it. I loved it. Frame it.",
+        "Bloody hell. Seasoned, sustained, and it cleared the kitchen. That's not a fart, that's a performance.",
+      ],
+      karen: [
+        "Excuse me?! EXCUSE ME. I would like to speak to the manager of whoever produced that sound. I am leaving a review. One star. ...Fine, the sustain was impressive. Two stars.",
+        "Unacceptable! Nobody warned me there would be THAT volume in a family establishment! I'm calling the HOA. And possibly the police.",
+        "I am literally shaking. Do you know who my husband is?! He is going to hear about this. The bass, however, was... notable.",
+        "This is going straight on Nextdoor. 'Local resident produces seismic event, refuses to apologise.' Honestly, the audacity.",
+        "Hold on. HOLD ON. Did everyone hear that? I want names, I want a manager, and I want it noted that the clarity was excellent.",
+        "I did NOT drive a Range Rover here to be subjected to that. Leaving immediately. After I hear if there's an encore.",
+      ],
+      attenborough: [
+        "And here, in the quiet of the porcelain habitat, the creature announces itself... with a call that echoes across the savanna.",
+        "Remarkable. Few sounds in the natural world carry such authority. The herd falls silent, and rightly so.",
+        "Observe the sustain. A lesser animal would have faltered. This one... holds the note, and the territory.",
+        "It begins as a rumble, deep within. What emerges is nothing less than a declaration of dominance.",
+        "In all my years filming wildlife, I have rarely witnessed a display of such... unapologetic confidence.",
+        "The call rolls across the tiles like distant thunder. Somewhere, a rival quietly leaves the area.",
+      ],
+      sports: [
+        "UNBELIEVABLE! THE CROWD IS ON ITS FEET! That is the loudest finish we have seen all season!",
+        "WHAT A PERFORMANCE! Textbook sustain, clutch timing, and the arena is absolutely shaking!",
+        "AND IT'S DONE IT! A career-defining blast under pressure — the judges cannot believe what they've heard!",
+        "FROM DOWNTOWN! That bass travelled through three rows of seats! Pure championship DNA!",
+        "STOP EVERYTHING! We are witnessing acoustic greatness in the Porcelain Arena tonight!",
+        "THE STADIUM IS SHAKING! That might be the single greatest rip of the entire season!",
+      ],
+      art_critic: [
+        "Magnifique. A daring sonic meditation on beans, gravity, and the fragility of dignity.",
+        "Sublime. The bass alone belongs in a gallery — behind very thick glass, with ventilation.",
+        "Avant-garde yet classical. One senses the artist's struggle between salad and late-night tacos.",
+        "Bravissimo! The negative space after that finale... silence has never sounded so expensive.",
+        "A brutalist triumph. Raw, unapologetic, and emotionally resonant. Sotheby's would bid millions.",
+        "Notice the vibrato. Truly a generational visionary of the wind section.",
+      ],
+      grandma: [
+        "Oh bless your heart, sweetie! Such a healthy strong sound — now come eat, you look too skinny!",
+        "Ay mi amor, Grandma is SO proud! A little more broccoli tomorrow and you'll win the whole league!",
+        "Goodness gracious, that's a strong healthy belly! Have a cookie, you earned it, darling.",
+        "Sweetheart, drink plenty of water after that one! Top marks and a big hug from Grandma.",
+        "Oh my stars! Just like your grandfather in 1974 — pure championship thunder!",
+        "What a lovely performance, dear! I'm putting this scorecard right on the refrigerator!",
+      ],
+      cowboy: [
+        "Well butter my biscuit, partner! That blast just scared cattle three counties over. Yeehaw!",
+        "High noon at the Porcelain Saloon, and you just drew fastest on the trigger. Tip o' the hat!",
+        "Whoa there, stallion! Pure frontier thunder — loud as oak and twice as bold.",
+        "I've ridden seven counties and never heard a trailblazer announce himself quite like that!",
+        "That rumble rolled across the prairie like a stampede, partner. Legendary.",
+        "Saddle up, champion. With gas like that, the whole frontier knows your name.",
+      ],
+      alien: [
+        "Fascinating. The Earthling produces acoustic propulsion far beyond our models. Transmitting to Mothership.",
+        "Log Entry 402: Human wind instrument exceeds Galactic Council safety limits. Specimen rated highly impressive.",
+        "Remarkable frequency range. Our probes detect beans, cabbage, and questionable life choices.",
+        "The sound registered on three of our orbital sensors. The Council demands a repeat performance.",
+        "Carbon-based lifeform achieves sub-bass previously thought impossible. Upgrading threat level to: musical.",
+        "Analysis complete: this Earthling is either a weapon or an orchestra. Possibly both.",
+      ],
+      pirate: [
+        "Shiver me timbers! That broadside would sink a galleon at fifty paces! Arr!",
+        "Blimey, matey! A cannonball of a blast, worthy of the Seven Seas! Hoist the Golden Plunger!",
+        "Yo ho ho! Loud as a ship's cannon and twice as legendary. Ten doubloons to this scallywag!",
+        "That thunder rolled across the deck and the whole crew saluted, captain!",
+        "By Davy Jones' locker, I've sailed forty years and never heard wind like that!",
+        "Raise the sails, lads — with gas like that, we need no wind at all!",
+      ],
+      noir: [
+        "It was a dark, rainy Tuesday when the sound rolled through the room. No alibi. Just cold, hard thunder.",
+        "I've worked this beat twenty years, kid, and I've never heard a silhouette that guilty of greatness.",
+        "The coffee was hot, the beans were loaded, and the evidence spoke for itself. Case closed.",
+        "She walked in with a rumble that could stop traffic. Nobody asked questions. Nobody dared.",
+        "In a city full of impostors, that blast was the real thing: loud, honest, unapologetic.",
+        "I lit a cigarette and listened to the echo fade. Some sounds you don't forget. This was one.",
+      ],
+    },
+    es: {
+      ramsay: [
+        "¿¡QUÉ HA SIDO ESO?! ¡He oído mejores cosas salir de un horno muerto! ...Aunque ese grave. Esa duración. Joder, respeto.",
+        "¡ESTÁ CRUDO! Potencia cruda, volumen crudo, cero control — y de alguna manera funciona. ¡No te lo creas mucho!",
+        "¡Despierta! ¿A eso lo llamas pedo? Eso ha sido un servicio completo en cocina Michelin. Nítido. Fuerte. Aterrador.",
+        "Mi abuela se tira mejores — no, no puede. Nadie puede. ¡Gas de campeonato, burro!",
+        "¿¡DÓNDE ESTÁ EL CONTROL?! Empezó como sirena de barco y acabó como alarma de incendios. Lo odié. Lo amé. Enmárcalo.",
+        "Joder. Sazonado, sostenido, y despejó la cocina. Eso no es un pedo, es una actuación.",
+      ],
+      karen: [
+        "¿¡Perdona?! PERDONA. Quiero hablar con el encargado de quien ha producido ese sonido. Voy a poner una reseña. Una estrella. ...Vale, la duración impresionó. Dos estrellas.",
+        "¡Inaceptable! ¡Nadie me avisó de ESE volumen en un sitio familiar! Llamo a la comunidad de vecinos. Y quizá a la policía.",
+        "Estoy temblando, literalmente. ¿Sabes quién es mi marido? Se va a enterar de esto. El grave, eso sí, fue... notable.",
+        "Esto va directo al grupo del barrio: 'Vecino produce evento sísmico y se niega a disculparse.' Qué audacia, de verdad.",
+        "Espera. ESPERA. ¿Lo ha oído todo el mundo? Quiero nombres, quiero al encargado, y que conste que la claridad fue excelente.",
+        "No he venido en mi todoterreno para que me sometan a eso. Me voy ahora mismo. Después de oír si hay bis.",
+      ],
+      attenborough: [
+        "Y aquí, en la quietud del hábitat de porcelana, la criatura se anuncia... con una llamada que resuena en la sabana.",
+        "Notable. Pocos sonidos en la naturaleza tienen tal autoridad. La manada guarda silencio, y con razón.",
+        "Observen la duración. Un animal menor habría flaqueado. Este... mantiene la nota, y el territorio.",
+        "Comienza como un retumbo, muy dentro. Lo que emerge es una declaración de dominio.",
+        "En todos mis años filmando fauna, rara vez vi una exhibición de confianza tan... sin disculpas.",
+        "La llamada rueda por los azulejos como trueno lejano. En algún lugar, un rival abandona la zona en silencio.",
+      ],
+      sports: [
+        "¡INCREÍBLE! ¡EL PÚBLICO ESTÁ DE PIE! ¡El final más ruidoso de toda la temporada!",
+        "¡QUÉ ACTUACIÓN! Duración de libro, timing perfecto, ¡y el estadio entero tiembla!",
+        "¡Y LO HA HECHO! Una descarga que define una carrera bajo presión. ¡Los jueces no se lo creen!",
+        "¡DESDE EL MEDIO CAMPO! ¡Ese grave atravesó tres filas de asientos! ADN de campeón.",
+        "¡PAREN TODO! Estamos presenciando grandeza acústica en la Arena de Porcelana esta noche.",
+        "¡EL ESTADIO TIEMBLA! Puede ser la mayor descarga de toda la temporada.",
+      ],
+      art_critic: [
+        "Magnífico. Una atrevida meditación sonora sobre alubias, gravedad y la fragilidad de la dignidad.",
+        "Sublime. Solo el grave merece una galería — tras un cristal muy grueso, con ventilación.",
+        "Vanguardista y clásico a la vez. Se percibe la lucha del artista entre la ensalada y los tacos nocturnos.",
+        "¡Bravísimo! El espacio negativo tras ese final... el silencio nunca sonó tan caro.",
+        "Un triunfo brutalista. Crudo, sin disculpas, emocionalmente resonante. Sotheby's pujaría millones.",
+        "Observen el vibrato. Un visionario generacional de la sección de viento.",
+      ],
+      grandma: [
+        "¡Ay mi vida, qué sonido más sanito y fuerte! Ven a comer, que estás muy flaco.",
+        "¡La abuela está orgullosísima! Mañana un poquito más de verdura y ganas toda la liga.",
+        "¡Madre mía, qué barriga más sana! Toma una galleta, te la has ganado, cariño.",
+        "Cariño, bebe mucha agua después de eso. Nota máxima y un abrazo de la abuela.",
+        "¡Ay, como tu abuelo en 1974! ¡Trueno de campeonato!",
+        "¡Qué actuación más bonita! Esta puntuación la cuelgo en la nevera con un imán.",
+      ],
+      cowboy: [
+        "¡Arre, forastero! Esa descarga asustó al ganado de tres condados. ¡Yeehaw!",
+        "Mediodía en el Salón Porcelana y fuiste el más rápido desenfundando. ¡Me quito el sombrero!",
+        "¡Sujeta el caballo! Trueno puro de la frontera: firme como un roble y el doble de audaz.",
+        "He recorrido siete condados y nunca oí a un pionero anunciarse así.",
+        "Ese retumbo rodó por la pradera como una estampida, compañero. Legendario.",
+        "Ensilla, campeón. Con ese gas, toda la frontera conoce tu nombre.",
+      ],
+      alien: [
+        "Fascinante. El terrícola produce propulsión acústica muy por encima de nuestros modelos. Enviando a la Nave Nodriza.",
+        "Bitácora 402: El instrumento de viento humano supera los límites del Consejo Galáctico. Espécimen sobresaliente.",
+        "Rango de frecuencias notable. Nuestros sensores detectan alubias, col y decisiones cuestionables.",
+        "El sonido se registró en tres sensores orbitales. El Consejo exige una repetición.",
+        "Forma de vida de carbono logra graves imposibles. Nivel de amenaza: musical.",
+        "Análisis completo: este terrícola es un arma o una orquesta. Posiblemente ambas.",
+      ],
+      pirate: [
+        "¡Mil rayos! ¡Esa andanada hundiría un galeón a cincuenta pasos! ¡Arr!",
+        "¡Al abordaje, grumete! Un cañonazo digno de los Siete Mares. ¡Izad el Desatascador de Oro!",
+        "¡Yo ho ho! Fuerte como cañón de barco y el doble de legendario. ¡Diez doblones para este bucanero!",
+        "Ese trueno rodó por cubierta y toda la tripulación saludó, capitán.",
+        "¡Por el cofre de Davy Jones! Cuarenta años navegando y nunca oí un viento así.",
+        "Izad las velas, muchachos: con ese gas no necesitamos viento.",
+      ],
+      noir: [
+        "Era un martes lluvioso cuando el sonido rodó por la habitación. Sin coartada. Solo trueno frío y duro.",
+        "Llevo veinte años en este oficio, chico, y nunca oí una silueta tan culpable de grandeza.",
+        "El café estaba cargado, las alubias también, y las pruebas hablaban por sí solas. Caso cerrado.",
+        "Entró con un retumbo capaz de parar el tráfico. Nadie preguntó. Nadie se atrevió.",
+        "En una ciudad de impostores, esa descarga era auténtica: fuerte, honesta, sin disculpas.",
+        "Encendí un cigarrillo y escuché desvanecerse el eco. Hay sonidos que no se olvidan. Este era uno.",
+      ],
+    },
+  };
+
   const FART_LINES = {
     en: [
       "Rich brass resonance with an unforgettable finale. The judges felt that bass in their chairs.",
@@ -622,7 +790,7 @@
     const tag = PERSONA_TAGS[persona] || "🤖 Royal AI";
 
     if (division === "fart") {
-      const lines = FART_LINES[lKey] || FART_LINES.en;
+      const lines = (PERSONA_FART_LINES[lKey] || PERSONA_FART_LINES.en)[persona] || (FART_LINES[lKey] || FART_LINES.en);
       const awards = FART_AWARDS[lKey] || FART_AWARDS.en;
       return {
         engine: "royal-ai",
@@ -631,7 +799,7 @@
         scores,
         total_score: totalScore,
         title_award: awards[digest[12] % awards.length],
-        commentary: `[${tag}] ${lines[digest[11] % lines.length]}`,
+        commentary: `${tag}: ${lines[digest[11] % lines.length]}`,
       };
     }
 
@@ -656,7 +824,7 @@
       scores,
       total_score: totalScore,
       title_award: awards[digest[12] % awards.length],
-      commentary: `[${tag}] ${line}`,
+      commentary: `${tag}: ${line}`,
     };
   }
 

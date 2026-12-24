@@ -2885,10 +2885,10 @@ window.translateSavedText = function (text, lang) {
   // Preserve optional "[Judge Name] " prefix
   let prefix = "";
   let body = str;
-  const m = str.match(/^(\[[^\]]+\]\s*)(.*)$/);
+  const m = str.match(/^(?:\[([^\]]+)\]\s*|((?:\S+\s+){0,3}[^:\[\]]{1,30}:\s+))(.*)$/);
   if (m) {
-    prefix = m[1];
-    body = m[2];
+    prefix = m[2] || (m[1] + ": ");
+    body = m[3];
     if (lang === "es") {
       prefix = prefix.replace("[Demo AI Judge]", "[Juez IA Demo]");
     } else {
