@@ -2896,6 +2896,22 @@ window.translateSavedText = function (text, lang) {
     }
   }
 
+  // Old fart entries got a generic line with the judge's name stuck on.
+  // Swap those for a line that actually sounds like that judge.
+  if (prefix && window.PERSONA_FART_LINES && window.GENERIC_FART_LINES) {
+    const judgeMap = { "Chef Ramsay": "ramsay", "Karen": "karen", "Attenborough": "attenborough", "Sports Desk": "sports", "Art Critic": "art_critic", "Grandma": "grandma", "Sheriff Cowboy": "cowboy", "Alien Lab": "alien", "Capt. Blastbeard": "pirate", "Detective Noir": "noir" };
+    const name = Object.keys(judgeMap).find((n) => prefix.includes(n));
+    if (name) {
+      for (const srcLang of ["en", "es"]) {
+        const idx = (window.GENERIC_FART_LINES[srcLang] || []).indexOf(body);
+        if (idx !== -1) {
+          const pool = (window.PERSONA_FART_LINES[lang === "es" ? "es" : "en"] || {})[judgeMap[name]] || [];
+          if (pool.length) return prefix + pool[idx % pool.length];
+        }
+      }
+    }
+  }
+
   for (const pair of AI_PHRASE_PAIRS) {
     if (body === pair[0] || body === pair[1]) {
       return prefix + pair[targetIdx];

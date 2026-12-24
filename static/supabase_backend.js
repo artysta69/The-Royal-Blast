@@ -426,6 +426,8 @@
     },
   };
 
+  window.PERSONA_FART_LINES = PERSONA_FART_LINES;
+  window.GENERIC_FART_LINES = null; // set below
   const FART_LINES = {
     en: [
       "Rich brass resonance with an unforgettable finale. The judges felt that bass in their chairs.",
@@ -493,6 +495,7 @@
     ],
   };
 
+  window.GENERIC_FART_LINES = FART_LINES;
   if (window.ROYAL_COMEDY && window.ROYAL_COMEDY.registerBanks) {
     window.ROYAL_COMEDY.registerBanks({ PERSONA_LINES, FART_LINES, POOP_AWARDS, FART_AWARDS });
   }
