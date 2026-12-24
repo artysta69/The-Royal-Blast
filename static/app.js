@@ -2393,7 +2393,7 @@ $("#uploadForm").addEventListener("submit", async (e) => {
         fart_locations: isFart ? Array.from(state.selectedFartLocs) : [],
         title: $("#titleInput").value,
         caption: $("#captionInput").value,
-        on_company_time: $("#companyTimeInput").checked,
+        on_company_time: false,
         image_data_url: isFart ? null : state.uploadDataUrl,
         audio_data_url: isFart ? state.audioDataUrl : null,
         recorded_live: isFart ? state.audioRecordedLive : false,
@@ -2438,10 +2438,6 @@ $("#uploadForm").addEventListener("submit", async (e) => {
 
     $("#titleInput").value = "";
     $("#captionInput").value = "";
-    $("#companyTimeInput").checked = false;
-    $$("#companyTimeToggle .yesno-btn").forEach((b) =>
-      b.classList.toggle("active", b.dataset.companyVal === "no")
-    );
     state.uploadDataUrl = null;
     state.audioDataUrl = null;
     state.audioRecordedLive = false;
