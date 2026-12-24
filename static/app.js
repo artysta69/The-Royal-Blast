@@ -1465,7 +1465,13 @@ function renderVisitorStats(stats) {
     tile(t("statTotalVisits"), s.total_visits || 0, "#38bdf8") +
     tile(t("statUniqueVisitors"), s.unique_visitors || 0, "#fbbf24") +
     tile(t("statVisitsToday"), s.today_visits || 0, "#34d399") +
-    tile(t("statMobilePc"), `${s.mobile_visits || 0} / ${s.desktop_visits || 0}`, "#c084fc");
+    tile(t("statMobilePc"), `${s.mobile_visits || 0} / ${s.desktop_visits || 0}`, "#c084fc") +
+    (s.countries && Object.keys(s.countries).length
+      ? `<div style="grid-column:1/-1;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;">
+           <div style="font-size:0.95rem;font-weight:700;">${Object.entries(s.countries).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([c, n]) => `${escapeHtml(c)} ${n}`).join(" • ")}</div>
+           <div class="muted" style="font-size:0.74rem;margin-top:2px;">🌍 ${state.lang === "es" ? "Visitas por país" : "Visits by country"}</div>
+         </div>`
+      : "");
 
   const rec = Array.isArray(s.recent) ? s.recent : [];
   recentBox.innerHTML = rec.length
@@ -1477,7 +1483,7 @@ function renderVisitorStats(stats) {
             <div style="font-size:1.1rem;">${v.device === "Mobile" ? "📱" : "💻"}</div>
             <div>
               <strong>${v.is_new ? t("visitorNew") : t("visitorReturning")}</strong>
-              <span class="muted"> • ${escapeHtml(v.device || "Web")} • ${escapeHtml((v.lang || "en").toUpperCase())}${v.ref ? ` • ${t("visitorFrom")} ${escapeHtml(v.ref)}` : ""}</span>
+              <span class="muted"> • ${escapeHtml(v.device || "Web")} • ${escapeHtml((v.lang || "en").toUpperCase())}${v.city || v.country ? ` • ${v.cc ? String.fromCodePoint(...[...v.cc].map((c) => 127397 + c.charCodeAt(0))) + " " : ""}${escapeHtml([v.city, v.region, v.country].filter(Boolean).join(", "))}` : ""}${v.ref ? ` • ${t("visitorFrom")} ${escapeHtml(v.ref)}` : ""}</span>
             </div>
             <span class="muted" style="font-size:0.72rem;white-space:nowrap;">${timeAgo(v.at)}</span>
           </div>`
@@ -3639,7 +3645,7 @@ $("#restoreDemoBtn").addEventListener("click", async () => {
   try {
     if (document.referrer) ref = new URL(document.referrer).hostname.replace(/^www\./, "");
   } catch (e) {}
-  fetch("/api/visit", {
+  const sendVisit = (geo) => fetch("/api/visit", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -3647,8 +3653,29 @@ $("#restoreDemoBtn").addEventListener("click", async () => {
       device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Desktop",
       lang: state.lang,
       ref,
+      city: (geo && geo.city) || "",
+      region: (geo && geo.region) || "",
+      country: (geo && geo.country) || "",
+      cc: (geo && geo.cc) || "",
     }),
   }).catch(() => {});
+  // Approximate location from IP (city level) for league stats.
+  const cachedGeo = (() => { try { return JSON.parse(localStorage.getItem("rb_geo") || "null"); } catch (e) { return null; } })();
+  if (cachedGeo && Date.now() - cachedGeo.at < 7 * 864e5) {
+    sendVisit(cachedGeo);
+  } else {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    fetch("https://ipapi.co/json/", { signal: ctrl.signal })
+      .then((r) => r.json())
+      .then((g) => {
+        clearTimeout(timer);
+        const geo = { city: g.city || "", region: g.region || "", country: g.country_name || "", cc: g.country_code || "", at: Date.now() };
+        try { localStorage.setItem("rb_geo", JSON.stringify(geo)); } catch (e) {}
+        sendVisit(geo);
+      })
+      .catch(() => { clearTimeout(timer); sendVisit(null); });
+  }
 })();
 
 if ($("#resetVisitorsBtn")) {

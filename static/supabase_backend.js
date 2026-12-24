@@ -1521,7 +1521,16 @@
           lang: (body && body.lang) || "en",
           is_new: Boolean(body && body.is_new_unique),
           ref: String((body && body.ref) || "").slice(0, 40),
+          city: String((body && body.city) || "").slice(0, 40),
+          region: String((body && body.region) || "").slice(0, 40),
+          country: String((body && body.country) || "").slice(0, 40),
+          cc: String((body && body.cc) || "").slice(0, 2).toUpperCase(),
         });
+        if (body && body.country) {
+          stats.countries = stats.countries || {};
+          const key = String(body.country).slice(0, 40);
+          stats.countries[key] = (stats.countries[key] || 0) + 1;
+        }
         stats.recent = recent.slice(0, 15);
         await sbRest("rf_settings?on_conflict=key", {
           method: "POST",
