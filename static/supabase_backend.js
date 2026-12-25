@@ -718,10 +718,11 @@
       const start = first * hop, end = Math.min(n, last * hop + frame);
       const seg = mono.slice(start, end);
       const freqs = [40,60,80,100,130,170,220,300,400,550,750,1000,1400,2000,3000,4500,6500];
-      let bassE = 0, totalE = 0, centNum = 0;
+      let bassE = 0, totalE = 0, centNum = 0; const windowCentroids = [];
       const W = Math.min(seg.length, 8192);
       for (let off = 0; off + 512 <= seg.length; off += 4096) {
         const len = Math.min(W, seg.length - off);
+        let wE = 0, wC = 0;
         freqs.forEach((f) => {
           let re = 0, im = 0; const w = 2 * Math.PI * f / sr;
           const step = Math.max(1, Math.floor(len / 2048));
@@ -730,8 +731,9 @@
             re += v * Math.cos(w * i); im -= v * Math.sin(w * i);
           }
           const e = re * re + im * im;
-          totalE += e; centNum += e * f; if (f < 250) bassE += e;
+          totalE += e; centNum += e * f; wE += e; wC += e * f; if (f < 250) bassE += e;
         });
+        if (wE > 0) windowCentroids.push(wC / wE);
         if (off > sr * 3) break;
       }
       const bass = totalE > 0 ? bassE / totalE : 0;
@@ -749,8 +751,43 @@
       const attackMs = (attackIdx - first) * (hop / sr) * 1000;
       let clipped = 0; for (let i = start; i < end; i++) if (Math.abs(mono[i]) > 0.98) clipped++;
       const clip = clipped / Math.max(1, end - start);
+      // Wet/dangerous texture: sputtering after-pops, ragged envelope,
+      // low-mid gurgle. A clean dry toot is smooth and single-peaked.
+      let sputter = 0, lastSputter = -99;
+      const sputterThresh = Math.max(noise * 2, peak * 0.04, 0.003);
+      for (let i = 1; i < rms.length - 1; i++) {
+        if (rms[i] > sputterThresh && rms[i] >= rms[i - 1] && rms[i] > rms[i + 1] && i - lastSputter >= 4) {
+          const dip = Math.min(...rms.slice(Math.max(0, lastSputter), i + 1));
+          if (lastSputter < 0 || dip < rms[i] * 0.8) { sputter++; lastSputter = i; }
+        }
+      }
+      const actVals = active.map((i) => rms[i]);
+      const mean = actVals.reduce((x, y) => x + y, 0) / Math.max(1, actVals.length);
+      const variance = actVals.reduce((x, y) => x + (y - mean) * (y - mean), 0) / Math.max(1, actVals.length);
+      const ragged = Math.min(1, (mean > 0 ? Math.sqrt(variance) / mean : 0) / 1.1);
+      let crossings = 0;
+      for (let i = start + 1; i < end; i++) if ((mono[i - 1] < 0) !== (mono[i] < 0)) crossings++;
+      const rough = Math.min(1, (crossings / Math.max(1, (end - start) / sr)) / 900);
+      const sputterScore = Math.min(1, Math.max(0, sputter - 1) / 7);
+      const wet = Math.min(1, sputterScore * 0.4 + ragged * 0.3 + rough * 0.15 + bass * 0.15);
+      // Pitch glide / vibrato: how much the tone centre moves over time
+      let glide = 0;
+      if (windowCentroids.length > 1) {
+        const logs = windowCentroids.map((c) => Math.log2(Math.max(c, 40)));
+        const m = logs.reduce((x, y) => x + y, 0) / logs.length;
+        glide = Math.min(1, Math.sqrt(logs.reduce((x, y) => x + (y - m) * (y - m), 0) / logs.length) / 0.9);
+      }
+      // Signal-to-noise: clean capture vs room hiss
+      const snr = Math.min(1, Math.max(0, Math.log10(Math.max(peak, 1e-6) / Math.max(noise, 1e-5)) / 1.6));
+      // Punchline pause: longest quiet gap inside the blast, then more sound
+      let gap = 0, maxGap = 0;
+      for (let i = first; i <= last; i++) {
+        if (rms[i] < thresh) { gap++; maxGap = Math.max(maxGap, gap); } else gap = 0;
+      }
+      const pause = Math.min(1, (maxGap * hop / sr) / 0.45);
+      const peakImpact = Math.min(1, Math.max(0, (20 * Math.log10(Math.max(peak, 1e-6)) + 40) / 32));
       const quality = Math.min(1, loud * 0.45 + dur * 0.25 + bass * 0.2 + Math.min(peaks, 8) / 8 * 0.1);
-      return { loud, dur, bass, peaks, attackMs, centroid, clip, quality, dbfs, soundingSec };
+      return { loud, dur, bass, peaks, sputter, wet, glide, snr, pause, peakImpact, attackMs, centroid, clip, quality, dbfs, soundingSec };
     } catch (e) { return null; }
   }
   function blastRubricRatio(key, a) {
@@ -760,17 +797,21 @@
     const map = {
       resonance_bass: a.loud * 0.6 + a.bass * 0.4,
       duration_sustain: a.dur,
-      musicality_pitch: a.bass * 0.35 + sweet * 0.35 + peakScore * 0.3,
-      acoustic_clarity: a.loud * 0.7 + (1 - Math.min(1, a.clip * 20)) * 0.3,
-      comedic_timing: attackScore * 0.5 + peakScore * 0.5,
-      shockwave_aura: a.loud * 0.65 + a.bass * 0.35,
-      brass_realism: a.bass * 0.55 + sweet * 0.45,
-      plot_twist: peakScore,
-      risk_factor: a.loud * 0.5 + peakScore * 0.25 + a.bass * 0.25,
+      musicality_pitch: (a.glide || 0) * 0.4 + sweet * 0.3 + peakScore * 0.3,
+      acoustic_clarity: (a.snr || 0) * 0.45 + a.loud * 0.3 + (1 - Math.min(1, a.clip * 20)) * 0.25,
+      comedic_timing: attackScore * 0.35 + peakScore * 0.3 + (a.pause || 0) * 0.35,
+      shockwave_aura: (a.peakImpact || a.loud) * 0.55 + a.loud * 0.25 + a.bass * 0.2,
+      brass_realism: a.bass * 0.4 + sweet * 0.35 + (a.glide || 0) * 0.25,
+      plot_twist: Math.max(peakScore, Math.min(1, Math.max(0, (a.sputter || 1) - 1) / 7), (a.pause || 0) * 0.9),
+      risk_factor: (a.wet || 0) * 0.55 + Math.min(1, Math.max(0, (a.sputter || 1) - 1) / 7) * 0.25 + a.bass * 0.1 + a.loud * 0.1,
     };
     const r = key in map ? map[key] : a.quality;
-    // Loudness gate: a quiet blast cannot max the artistic categories.
-    return Math.max(0.02, Math.min(1, r * (0.35 + 0.65 * Math.max(a.loud, a.quality))));
+    // Loudness gate: a quiet blast cannot max the artistic categories,
+    // but wet texture / after-pops still count even at moderate volume.
+    const gate = (key === "risk_factor" || key === "plot_twist")
+      ? 0.65 + 0.35 * Math.max(a.loud, a.quality)
+      : 0.35 + 0.65 * Math.max(a.loud, a.quality);
+    return Math.max(0.02, Math.min(1, r * gate));
   }
 
   async function runAiJudge(bytes, rubric, title, caption, lang, division, persona) {
