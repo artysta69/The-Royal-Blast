@@ -2,7 +2,7 @@
 // HTML and version.json: network-first (never pinned to an old build).
 // Versioned assets (static/*.js|css?v=X): cache-first, they are immutable per version.
 // Bump VERSION together with static/version.json on every release.
-const VERSION = "2026.12.25.3";
+const VERSION = "2026.12.25.4";
 const CACHE = "royal-blast-" + VERSION;
 
 self.addEventListener("install", (event) => {
