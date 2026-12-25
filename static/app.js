@@ -3248,7 +3248,7 @@ $("#downloadCardBtn").addEventListener("click", () => {
   const canvas = $("#tradingCardCanvas");
   const a = document.createElement("a");
   const slug = (state.activeCardSub?.title || "royal-card").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  a.download = `the-royal-flush-${slug}.png`;
+  a.download = `the-royal-blast-${slug}.png`;
   a.href = canvas.toDataURL("image/png");
   a.click();
   showToast("💾 Royal Trading Card downloaded!");
@@ -3265,7 +3265,7 @@ function shareCardViaWhatsApp(withChallenge) {
 
   canvas.toBlob(async (blob) => {
     if (!blob) return;
-    const file = new File([blob], `the-royal-flush-${slug}.png`, { type: "image/png" });
+    const file = new File([blob], `the-royal-blast-${slug}.png`, { type: "image/png" });
 
     // Mobile iOS / Android native share sheet (sends actual PNG card into WhatsApp!)
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -3291,7 +3291,7 @@ function shareCardViaWhatsApp(withChallenge) {
     }
     if (!copied) {
       const a = document.createElement("a");
-      a.download = `the-royal-flush-${slug}.png`;
+      a.download = `the-royal-blast-${slug}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
     }

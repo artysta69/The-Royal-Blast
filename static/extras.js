@@ -304,7 +304,7 @@ window.RoyalExtras = (() => {
       ctx.font = "700 10.5px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(
-        "👑 THE ROYAL FLUSH • artysta69.github.io/the-royal-flush",
+        "👑 THE ROYAL BLAST • artysta69.github.io/The-Royal-Blast",
         W / 2,
         590
       );
@@ -832,7 +832,7 @@ window.RoyalExtras = (() => {
     const isRu = lang === "ru";
     const isFart = Boolean(sub && (sub.division === "fart" || sub.media_type === "audio"));
     const pts = sub?.total_points ?? sub?.ai_total_score ?? 85;
-    const url = "https://artysta69.github.io/the-royal-flush/";
+    const url = "https://artysta69.github.io/The-Royal-Blast/";
     if (isRu) {
       const ruPool = isFart
         ? [
