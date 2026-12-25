@@ -573,7 +573,7 @@ window.RoyalExtras = (() => {
   };
 
   function getCelebQuotes(sub, lang, count = 1) {
-    const isFart = Boolean(sub && (sub.division === "fart" || sub.media_type === "audio"));
+    const isFart = true; // The Royal Blast is farts-only; never send poop/Flush challenge text
     const div = isFart ? "wind" : "poop";
     const pool = (CELEB_QUOTES[div] && CELEB_QUOTES[div][lang]) || CELEB_QUOTES[div].en;
     const seedStr = `celeb:${sub.id || 0}:${sub.title || ""}:${sub.created_at || ""}`;
@@ -812,7 +812,7 @@ window.RoyalExtras = (() => {
   };
 
   function getThemeSong(sub, lang) {
-    const isFart = Boolean(sub && (sub.division === "fart" || sub.media_type === "audio"));
+    const isFart = true; // The Royal Blast is farts-only; never send poop/Flush challenge text
     const div = isFart ? "wind" : "poop";
     const pool = (THEME_SONGS[div] && THEME_SONGS[div][lang]) || THEME_SONGS[div].en;
     const seedStr = `theme:${sub.id || 0}:${sub.title || ""}:${sub.created_at || ""}`;
@@ -830,7 +830,7 @@ window.RoyalExtras = (() => {
   function getChallengeText(sub, lang) {
     const isEs = lang === "es";
     const isRu = lang === "ru";
-    const isFart = Boolean(sub && (sub.division === "fart" || sub.media_type === "audio"));
+    const isFart = true; // The Royal Blast is farts-only; never send poop/Flush challenge text
     const pts = sub?.total_points ?? sub?.ai_total_score ?? 85;
     const url = "https://artysta69.github.io/The-Royal-Blast/";
     if (isRu) {
