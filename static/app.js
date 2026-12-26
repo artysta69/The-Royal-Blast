@@ -166,9 +166,13 @@ function applyStaticTranslations() {
   if (tabs[0]) tabs[0].innerHTML = mobile ? `<span class="tab-ico">🏆</span><span class="tab-lbl">${t("tabFeedShort")}</span>` : t("tabFeed");
   if (tabs[1]) tabs[1].innerHTML = mobile ? `<span class="tab-ico">🎙️</span><span class="tab-lbl">${t("tabUploadShort")}</span>` : t("tabUpload");
   if (tabs[2]) tabs[2].innerHTML = mobile ? `<span class="tab-ico">⚔️</span><span class="tab-lbl">${t("tabArenaShort")}</span>` : t("tabArena");
-  if (tabs[3]) tabs[3].innerHTML = mobile ? `<span class="tab-ico">🥇</span><span class="tab-lbl">${t("tabLeaderboardShort")}</span>` : t("tabLeaderboard");
-  if (tabs[4]) tabs[4].innerHTML = mobile ? `<span class="tab-ico">🏅</span><span class="tab-lbl">${t("tabTrophiesShort")}</span>` : t("tabTrophies");
-  if (tabs[5]) tabs[5].innerHTML = mobile ? `<span class="tab-ico">🛡️</span><span class="tab-lbl">${t("tabAdminShort")}</span>` : t("tabAdmin");
+  if (tabs[3]) tabs[3].innerHTML = mobile ? `<span class="tab-ico">🎛️</span><span class="tab-lbl">${t("tabSoundboardShort")}</span>` : t("tabSoundboard");
+  if (tabs[4]) tabs[4].innerHTML = mobile ? `<span class="tab-ico">🥇</span><span class="tab-lbl">${t("tabLeaderboardShort")}</span>` : t("tabLeaderboard");
+  if (tabs[5]) tabs[5].innerHTML = mobile ? `<span class="tab-ico">🏅</span><span class="tab-lbl">${t("tabTrophiesShort")}</span>` : t("tabTrophies");
+  if (tabs[6]) tabs[6].innerHTML = mobile ? `<span class="tab-ico">🛡️</span><span class="tab-lbl">${t("tabAdminShort")}</span>` : t("tabAdmin");
+  const sbTitle = $("#soundboardTitle"); if (sbTitle) sbTitle.textContent = t("tabSoundboard");
+  const sbSub = $("#soundboardSub"); if (sbSub) sbSub.textContent = t("sbSub");
+  $$(".sb-chip").forEach((c) => { c.textContent = t(c.dataset.sbsort === "top" ? "sbTop" : c.dataset.sbsort === "latest" ? "sbLatest" : "sbWeek"); });
 
   const feedH2 = $("#tab-feed .section-header h2");
   if (feedH2) feedH2.textContent = t("latestDrops");
@@ -431,6 +435,7 @@ function renderAll() {
   if (!state.data) return;
   renderHero();
   renderFeed();
+  renderSoundboard();
   renderLeaderboard();
   renderTrophies();
   renderSettings();
@@ -1008,6 +1013,79 @@ const FUEL_EMOJI = {
   spicy: "🌶️ Spicy",
   cheese: "🧀 Cheese",
 };
+
+
+// ===== Soundboard: ranked, one-tap playback of real submissions =====
+let sbSort = "top";
+let sbAudio = null;
+let sbPlayingId = null;
+
+function renderSoundboard() {
+  const list = $("#soundboardList");
+  if (!list || !state.data) return;
+  let subs = (state.data.submissions || []).filter(
+    (s) => (s.division === "fart" || s.media_type === "audio") && s.image_path
+  );
+  if (sbSort === "week") {
+    const monday = new Date();
+    const day = (monday.getDay() + 6) % 7;
+    monday.setDate(monday.getDate() - day);
+    monday.setHours(0, 0, 0, 0);
+    subs = subs.filter((s) => new Date(s.created_at) >= monday);
+  }
+  if (sbSort === "latest") {
+    subs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  } else {
+    subs.sort((a, b) => (b.ai_total_score ?? b.total_points ?? 0) - (a.ai_total_score ?? a.total_points ?? 0));
+  }
+  subs = subs.slice(0, 50);
+  if (!subs.length) {
+    list.innerHTML = `<div class="sb-empty">${t("sbEmpty")}</div>`;
+    return;
+  }
+  const medals = ["🥇", "🥈", "🥉"];
+  list.innerHTML = subs.map((s, i) => {
+    const score = s.ai_total_score ?? s.total_points ?? 0;
+    const seed = String(s.id).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+    const bars = Array.from({ length: 18 }, (_, k) => 5 + ((seed * (k + 3) * 7) % 18));
+    return `
+    <div class="sb-row">
+      <div class="sb-rank">${medals[i] || i + 1}</div>
+      <button type="button" class="sb-play${sbPlayingId === s.id ? " playing" : ""}" data-sbplay="${s.id}" aria-label="play">${sbPlayingId === s.id ? "⏸" : "▶"}</button>
+      <div class="sb-mid">
+        <div class="sb-title">${escapeHtml(s.title || "Untitled Blast")}</div>
+        <div class="sb-meta">${s.avatar_emoji || "💨"} ${escapeHtml(s.username || "")} · ${timeAgo(s.created_at)}</div>
+        <div class="sb-wave">${bars.map((h) => `<span style="height:${h}px"></span>`).join("")}</div>
+        ${s.ai_title_award ? `<div class="sb-award">🏅 ${escapeHtml(trSaved(s.ai_title_award))}</div>` : ""}
+      </div>
+      <div class="sb-score"><b>${score}</b><span>${t("sbPoints")}</span></div>
+    </div>`;
+  }).join("");
+  list.querySelectorAll("[data-sbplay]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const sub = subs.find((x) => String(x.id) === btn.dataset.sbplay);
+      if (!sub) return;
+      if (sbAudio && sbPlayingId === sub.id) {
+        sbAudio.pause(); sbAudio = null; sbPlayingId = null; renderSoundboard(); return;
+      }
+      if (sbAudio) sbAudio.pause();
+      sbAudio = new Audio(sub.image_path);
+      sbPlayingId = sub.id;
+      sbAudio.addEventListener("ended", () => { sbAudio = null; sbPlayingId = null; renderSoundboard(); });
+      sbAudio.play().catch(() => { sbAudio = null; sbPlayingId = null; renderSoundboard(); });
+      renderSoundboard();
+    });
+  });
+}
+
+$$(".sb-chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$(".sb-chip").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    sbSort = btn.dataset.sbsort;
+    renderSoundboard();
+  });
+});
 
 function renderFeed() {
   const poopRubric = state.data.settings.rubric;

@@ -72,6 +72,7 @@
     <button class="tab" data-tab="feed">🏆 Feed & Daily Pick</button>
     <button class="tab active" data-tab="upload">🎙️ Record & Rate</button>
     <button class="tab" data-tab="arena">⚔️ Blast-Off Arena</button>
+    <button class="tab" data-tab="soundboard">🎛️ Soundboard</button>
     <button class="tab" data-tab="leaderboard">🥇 Weekly Winners</button>
     <button class="tab" data-tab="trophies">🏅 My Trophies</button>
     <button class="tab hidden" id="adminTabBtn" data-tab="settings">🛡️ Admin Panel</button>
@@ -247,6 +248,21 @@
           <p class="muted">Loading matchup...</p>
         </div>
       </div>
+    </section>
+
+
+    <!-- SOUNDBOARD TAB -->
+    <section id="tab-soundboard" class="tab-panel">
+      <div class="section-header">
+        <h2 id="soundboardTitle">🎛️ Soundboard</h2>
+        <div class="sort-group">
+          <button class="chip-btn sb-chip active" data-sbsort="top">🏆 Top Rated</button>
+          <button class="chip-btn sb-chip" data-sbsort="latest">🕐 Latest</button>
+          <button class="chip-btn sb-chip" data-sbsort="week">📅 This Week</button>
+        </div>
+      </div>
+      <p class="muted" id="soundboardSub">The league's greatest hits — tap play, hear the evidence.</p>
+      <div id="soundboardList"></div>
     </section>
 
     <!-- LEADERBOARD TAB -->
