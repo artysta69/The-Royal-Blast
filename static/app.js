@@ -2333,6 +2333,13 @@ if ($("#feedUploadBtn")) $("#feedUploadBtn").addEventListener("click", () => { s
 $("#audioInput").addEventListener("change", (e) => handleAudioFile(e.target.files[0]));
 
 $("#recordBtn").addEventListener("click", async () => {
+  if (window.__rbEarly && !window.__rbEarly.adopted) {
+    // A tap already started capture via the early-mic script; this tap stops it.
+    const early = window.__rbEarly;
+    if (early.recorder && early.recorder.state === "recording") early.recorder.stop();
+    else early.stopRequested = true;
+    return;
+  }
   if (mediaRecorder && mediaRecorder.state === "recording") {
     mediaRecorder.stop();
     return;
@@ -2388,6 +2395,60 @@ $("#recordBtn").addEventListener("click", async () => {
     showToast(t("toastMicDenied"));
   }
 });
+
+// Adopt a recording started by the early-mic inline script (tap before
+// this file finished loading), so not a millisecond of blast is lost.
+window.__rbAdoptEarly = function () {
+  const early = window.__rbEarly;
+  if (!early || early.adopted) return;
+  if (early.failed) { window.__rbEarly = null; showToast(t("toastMicDenied")); return; }
+  if (early.blob) {
+    early.adopted = true;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setAudioPreview(e.target.result, true, early.elapsed || 1);
+      showToast(`🎙️ Recorded ${(early.elapsed || 1).toFixed(1)}s live audio!`);
+    };
+    reader.readAsDataURL(early.blob);
+    window.__rbEarly = null;
+    return;
+  }
+  if (early.recorder && early.recorder.state === "recording") {
+    early.adopted = true;
+    mediaRecorder = early.recorder;
+    recordChunks = early.chunks;
+    recordStartTime = early.startTime;
+    const stream = early.stream;
+    mediaRecorder.onstop = () => {
+      clearInterval(recordInterval);
+      if (stream) stream.getTracks().forEach((tr) => tr.stop());
+      const elapsed = Math.max(0.5, (Date.now() - recordStartTime) / 1000);
+      $("#recordBtn").classList.remove("recording");
+      setRecordBtnLabel(t("recordStart"));
+      $("#recordTimer").classList.add("hidden");
+      if (discardNextRecording) { discardNextRecording = false; recordChunks = []; return; }
+      const blob = new Blob(recordChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setAudioPreview(e.target.result, true, elapsed);
+        showToast(`🎙️ Recorded ${elapsed.toFixed(1)}s live audio!`);
+      };
+      reader.readAsDataURL(blob);
+    };
+    $("#recordBtn").classList.add("recording");
+    setRecordBtnLabel(t("recordStop"));
+    $("#recordTimer").classList.remove("hidden");
+    recordInterval = setInterval(() => {
+      const sec = Math.floor((Date.now() - recordStartTime) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+      const ss = String(sec % 60).padStart(2, "0");
+      $("#recordTimer").textContent = `🔴 REC ${mm}:${ss}`;
+    }, 250);
+    window.__rbEarly = null;
+  }
+};
+window.__rbAppReady = true;
+if (window.__rbEarly) window.__rbAdoptEarly();
 
 function generateTestTootWav() {
   const sr = 22050;

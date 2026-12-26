@@ -122,7 +122,44 @@
               <button type="button" id="recordBtn" class="btn-record-circle">
                 <span class="record-circle-icon" id="recordBtnIcon" aria-hidden="true">🎙️</span>
                 <span class="record-circle-label" id="recordBtnLabel">Record Live Fart</span>
-              </button>
+                            </button>
+              <script>
+              // Early-mic: if the player taps Record before the big scripts
+              // finish loading, start capturing NOW (time is of the essence).
+              // app.js adopts this recording when it boots.
+              (function () {
+                var btn = document.getElementById('recordBtn');
+                if (!btn || !navigator.mediaDevices || !window.MediaRecorder) return;
+                btn.addEventListener('click', function earlyTap() {
+                  if (window.__rbAppReady) return; // app.js handles it
+                  if (window.__rbEarly && window.__rbEarly.recorder && window.__rbEarly.recorder.state === 'recording') {
+                    window.__rbEarly.recorder.stop();
+                    return;
+                  }
+                  if (window.__rbEarly) return;
+                  var early = window.__rbEarly = { chunks: [], startTime: Date.now(), recorder: null, stream: null, blob: null, elapsed: 0, failed: false };
+                  btn.classList.add('recording');
+                  var lbl = document.getElementById('recordBtnLabel');
+                  if (lbl) lbl.textContent = 'Stop';
+                  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+                    early.stream = stream;
+                    early.startTime = Date.now();
+                    var mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+                    early.recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+                    early.recorder.ondataavailable = function (e) { if (e.data && e.data.size > 0) early.chunks.push(e.data); };
+                    early.recorder.onstop = function () {
+                      early.elapsed = Math.max(0.5, (Date.now() - early.startTime) / 1000);
+                      early.blob = new Blob(early.chunks, { type: (early.recorder && early.recorder.mimeType) || 'audio/webm' });
+                      stream.getTracks().forEach(function (tr) { tr.stop(); });
+                      btn.classList.remove('recording');
+                      if (window.__rbAdoptEarly) window.__rbAdoptEarly();
+                    };
+                    early.recorder.start();
+                    if (early.stopRequested) early.recorder.stop();
+                  }).catch(function () { early.failed = true; btn.classList.remove('recording'); });
+                });
+              })();
+              </script>
               <span id="recordTimer" class="record-timer hidden">🔴 REC 00:00</span>
               <button type="button" id="enterGameBtn" class="btn-big-action btn-big-enter">🏆 Enter Game</button>
               <small id="micHint" class="muted" style="text-align:center;font-size:0.8rem;">🎙️ Allow the microphone when asked, or the judge can't hear you!</small>
